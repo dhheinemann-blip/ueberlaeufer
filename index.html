@@ -11,7 +11,7 @@
   <link id="dynamic-favicon" rel="icon" type="image/png" href="./icon-512.png">
   <link id="dynamic-touch-icon" rel="apple-touch-icon" href="./icon-512.png">
   <link id="app-manifest" rel="manifest" href="./manifest.json">
-  <title>Überläufer v0.7.0 – KI-Auswerter (24h Jagd- &amp; Wildauswertung)</title>
+  <title>Überläufer v0.8.0 – KI-Auswerter (24h Jagd- &amp; Wildauswertung)</title>
   <style>
     :root {
       --bg-main: #0b130e;
@@ -1904,6 +1904,237 @@
       margin-bottom: 10px;
     }
 
+    /* ===================================================================== */
+    /* v0.8.0: 3-BILDER-STREIFEN, SPARTEN-AKTIONEN, MÜLL-KACHELN & DUP-INFO  */
+    /* ===================================================================== */
+    .species-sparte-head-wrap {
+      display: flex;
+      align-items: stretch;
+      background: rgba(25, 50, 35, 0.85);
+    }
+    .species-sparte-head-wrap .species-sparte-head {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      background: transparent;
+    }
+    .sparte-quick-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px 6px 2px;
+      flex-shrink: 0;
+    }
+    .sparte-q-btn {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #3f6a4f;
+      background: #162b1e;
+      color: #eef7f1;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 7px;
+      line-height: 1;
+    }
+    .sparte-q-btn:active {
+      transform: scale(0.93);
+    }
+    .sparte-q-btn.q-yes {
+      background: rgba(34, 230, 107, 0.2);
+      border-color: rgba(34, 230, 107, 0.65);
+      color: #9bfac0;
+    }
+    .sparte-q-btn.q-trash {
+      background: rgba(230, 57, 70, 0.18);
+      border-color: rgba(230, 57, 70, 0.62);
+      color: #ff99ac;
+    }
+
+    .visit-tri-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .visit-tri-strip.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .visit-tri-cell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1.5px solid #3c6f50;
+      background: #060c08;
+      padding: 0;
+      cursor: pointer;
+      display: block;
+    }
+    .visit-tri-cell:active {
+      transform: scale(0.98);
+    }
+    .visit-tri-cell.is-peak {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 1px rgba(34, 230, 107, 0.24);
+    }
+    .visit-tri-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .visit-tri-tag {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      bottom: 3px;
+      background: rgba(8, 16, 11, 0.84);
+      color: #eef7f1;
+      font-size: 0.59rem;
+      font-weight: 800;
+      padding: 2px 4px;
+      border-radius: 5px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .visit-tri-cell.is-peak .visit-tri-tag {
+      color: #9bfac0;
+      border-color: rgba(34, 230, 107, 0.48);
+    }
+
+    .trash-tile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .trash-tile-card {
+      background: #122118;
+      border: 1.5px solid #365242;
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .trash-tile-img-btn {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #050a07;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: block;
+    }
+    .trash-tile-img-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .trash-tile-cnt {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(10, 18, 13, 0.85);
+      color: #eef7f1;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .trash-tile-cat {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      max-width: calc(100% - 10px);
+      background: rgba(10, 18, 13, 0.84);
+      color: #d7e8dd;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trash-tile-body {
+      padding: 6px 7px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .trash-tile-meta {
+      font-size: 0.67rem;
+      line-height: 1.32;
+      color: var(--text-muted);
+    }
+    .trash-tile-meta strong {
+      color: #e6f2ea;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trash-tile-actions {
+      display: flex;
+      gap: 5px;
+    }
+    .trash-tile-actions .btn-sm {
+      padding: 5px 6px;
+      font-size: 0.7rem;
+    }
+
+    .ueb-dup-banner {
+      background: rgba(244, 196, 48, 0.14);
+      border: 1px solid rgba(244, 196, 48, 0.62);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #ffe899;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 400px) {
+      .species-sparte-head {
+        padding: 9px 8px;
+      }
+      .species-sparte-title {
+        font-size: 0.82rem;
+      }
+      .sparte-quick-actions {
+        padding: 5px 6px 5px 2px;
+        gap: 3px;
+      }
+      .sparte-q-btn {
+        min-width: 31px;
+        height: 31px;
+        font-size: 0.76rem;
+        padding: 0 5px;
+      }
+      .visit-tri-tag {
+        font-size: 0.55rem;
+        padding: 1px 3px;
+      }
+      .trash-tile-grid {
+        gap: 6px;
+      }
+    }
+
     @page {
       size: A4 portrait;
       margin: 12mm;
@@ -2048,7 +2279,7 @@
 
     <div id="home-logo-wrap" onclick="switchTab('import')" title="Zum SD-Stapel-Import"></div>
     <div class="home-brand-title">Überläufer</div>
-    <div class="home-brand-sub">24h Jagd- &amp; Wildauswertung · v0.7.0</div>
+    <div class="home-brand-sub">24h Jagd- &amp; Wildauswertung · v0.8.0</div>
 
     <div class="home-status-pill" onclick="switchTab('kameras')" id="home-status-pill">
       <span class="status-dot" id="home-sm-dot"></span>
@@ -2066,7 +2297,7 @@
   <header class="app-header">
     <div class="header-left">
       <div class="header-top-row">
-        <span class="header-title-pill">🐗 Überläufer <span style="font-size:0.68rem; color:var(--accent-green);">v0.7.0</span></span>
+        <span class="header-title-pill">🐗 Überläufer <span style="font-size:0.68rem; color:var(--accent-green);">v0.8.0</span></span>
         <button type="button" class="icon-pill-btn" id="btn-night-dim" onclick="toggleNightDim()" title="Nacht-Dimmung">🌙</button>
         <span class="status-badge" id="header-db-badge">
           <span class="status-dot" id="header-db-dot"></span>
@@ -2301,12 +2532,12 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- TAB 2: PRÜFEN (15-MIN.-BESUCHE, AMPEL, RESTLICHT-LUPE & KORREKTUR)    -->
+  <!-- TAB 2: PRÜFEN (20-MIN.-BESUCHE, AMPEL, RESTLICHT-LUPE & KORREKTUR)    -->
   <!-- ===================================================================== -->
   <main id="tab-pruefen" class="tab-section">
     <section class="single-tab-page">
 
-      <!-- Kopf-Steuerung & 15-Min.-Lückenregel -->
+      <!-- Kopf-Steuerung & 20-Min.-Lückenregel -->
       <div class="tile-green">
         <div class="tile-title-row" style="margin-bottom:6px;">
           <span class="tile-title">🚦 Besuche prüfen (Ampel)</span>
@@ -2320,8 +2551,8 @@
           <div style="flex:1; min-width:155px;">
             <select id="pruefen-gap-select" class="app-select" style="padding:7px 9px; font-size:0.78rem;" onchange="onVisitGapChange(this.value)">
               <option value="10">Lückenregel: 10 Min.</option>
-              <option value="15" selected>Lückenregel: 15 Min. (Standard)</option>
-              <option value="20">Lückenregel: 20 Min.</option>
+              <option value="15">Lückenregel: 15 Min.</option>
+              <option value="20" selected>Lückenregel: 20 Min. (Standard)</option>
               <option value="30">Lückenregel: 30 Min.</option>
             </select>
           </div>
@@ -2489,12 +2720,14 @@
               <option value="YELLOW">🟡 YELLOW (Hinweis)</option>
             </select>
           </div>
+          <div id="ueb-sw-dup-banner" class="ueb-dup-banner" style="display:none;"></div>
           <button type="button" class="btn-hero" id="btn-push-inbox" onclick="pushSelectedVisitsToInbox()">
             📤 Schwarzwild in Durchreiche legen
           </button>
           <div class="ueb-select-row">
             <span id="ueb-sw-sel-summary">0 ausgewählt</span>
             <div style="display:flex; gap:5px;">
+              <button type="button" class="btn-sm btn-no" style="padding:4px 8px; font-size:0.7rem;" onclick="toggleAllUebergabeChecks('sw', 'new')">Nur Neue</button>
               <button type="button" class="btn-sm btn-no" style="padding:4px 8px; font-size:0.7rem;" onclick="toggleAllUebergabeChecks('sw', true)">Alle</button>
               <button type="button" class="btn-sm btn-no" style="padding:4px 8px; font-size:0.7rem;" onclick="toggleAllUebergabeChecks('sw', false)">Keine</button>
             </div>
@@ -2505,8 +2738,8 @@
             </button>
           </div>
           <div id="ueb-sw-dup-dismiss-bar" style="display:none;">
-            <button type="button" class="btn-sm btn-no" style="width:100%; padding:8px; border-color:rgba(244,196,48,0.65); color:#ffe899;" onclick="dismissAllDuplicateUebergabe('sw')">
-              🧹 Alle „Evtl. schon in SMX“ (SW) ausblenden
+            <button type="button" class="btn-sm btn-no" id="btn-dismiss-sw-dups" style="width:100%; padding:8px; border-color:rgba(244,196,48,0.65); color:#ffe899;" onclick="dismissAllDuplicateUebergabe('sw')">
+              🧹 Doppelgänger (SW) ausblenden
             </button>
           </div>
         </div>
@@ -2530,19 +2763,21 @@
 
         <!-- Übergabe-Buttons für Beifang direkt oben -->
         <div id="ueb-bycatch-send-bar" class="ueb-top-controls" style="display:none;">
+          <div id="ueb-bycatch-dup-banner" class="ueb-dup-banner" style="display:none;"></div>
           <button type="button" class="btn-sm btn-warn" id="btn-push-bycatch-inbox" style="width:100%; padding:11px; font-size:0.86rem;" onclick="pushSelectedBycatchToInbox()">
             📤 Ausgewählte Beifänge in Durchreiche legen
           </button>
           <div class="ueb-select-row">
             <span id="ueb-bycatch-sel-summary">0 ausgewählt</span>
             <div style="display:flex; gap:5px;">
+              <button type="button" class="btn-sm btn-no" style="padding:4px 8px; font-size:0.7rem;" onclick="toggleAllUebergabeChecks('bycatch', 'new')">Nur Neue</button>
               <button type="button" class="btn-sm btn-no" style="padding:4px 8px; font-size:0.7rem;" onclick="toggleAllUebergabeChecks('bycatch', true)">Alle</button>
               <button type="button" class="btn-sm btn-no" style="padding:4px 8px; font-size:0.7rem;" onclick="toggleAllUebergabeChecks('bycatch', false)">Keine</button>
             </div>
           </div>
           <div id="ueb-bycatch-dup-dismiss-bar" style="display:none;">
-            <button type="button" class="btn-sm btn-no" style="width:100%; padding:8px; border-color:rgba(244,196,48,0.65); color:#ffe899;" onclick="dismissAllDuplicateUebergabe('bycatch')">
-              🧹 Alle „Evtl. schon in SMX“ (Beifang) ausblenden
+            <button type="button" class="btn-sm btn-no" id="btn-dismiss-bycatch-dups" style="width:100%; padding:8px; border-color:rgba(244,196,48,0.65); color:#ffe899;" onclick="dismissAllDuplicateUebergabe('bycatch')">
+              🧹 Doppelgänger (Beifang) ausblenden
             </button>
           </div>
         </div>
@@ -2768,13 +3003,13 @@
             <label class="app-label" style="color:#e6f2d0; font-size:0.7rem;" for="setup-visit-gap">Besuchs-Bündelung (Lückenregel je Wildart)</label>
             <select id="setup-visit-gap" class="app-select" style="padding:7px 9px; font-size:0.8rem;" onchange="onVisitGapChange(this.value)">
               <option value="10">10 Minuten Lücke</option>
-              <option value="15" selected>15 Minuten Lücke (Standard)</option>
-              <option value="20">20 Minuten Lücke</option>
+              <option value="15">15 Minuten Lücke</option>
+              <option value="20" selected>20 Minuten Lücke (Standard)</option>
               <option value="30">30 Minuten Lücke</option>
             </select>
           </div>
           <div style="margin-top:10px; padding-top:9px; border-top:1px solid rgba(135,156,73,0.4);">
-            <div style="font-size:0.77rem; font-weight:900; color:#fff0a8; margin-bottom:6px;">🔬 Stufe 2: Tiefenprüfung &amp; Nacht-Optimierung (v0.7.0)</div>
+            <div style="font-size:0.77rem; font-weight:900; color:#fff0a8; margin-bottom:6px;">🔬 Stufe 2: Tiefenprüfung &amp; Nacht-Optimierung (v0.8.0)</div>
             <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.75rem; color:#e6f2d0; cursor:pointer; margin-bottom:7px; line-height:1.35;">
               <input type="checkbox" id="setup-auto-deep-trophy" checked style="width:17px; height:17px; margin-top:2px; accent-color:var(--accent-yellow);" onchange="saveTrophyAiPrefs()">
               <span>Erkannte Trophäenträger (Rothirsch, Damhirsch, Rehbock, Keiler) nach dem Stapel-Durchlauf automatisch einzeln mit bis zu 3 Bildern tiefenprüfen</span>
@@ -2817,7 +3052,7 @@
         <input type="file" id="logo-file-input" accept="image/*" style="display:none;" onchange="handleLogoFileSelect(event)">
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-sm btn-yes" style="flex:1; padding:10px;" onclick="document.getElementById('logo-file-input').click()">🖼️ Überläufer-Logo wählen</button>
-          <button type="button" class="btn-sm btn-no" onclick="resetCustomLogo()">↺ Original (v0.7.0)</button>
+          <button type="button" class="btn-sm btn-no" onclick="resetCustomLogo()">↺ Original (v0.8.0)</button>
         </div>
       </div>
 
@@ -2825,7 +3060,7 @@
       <div class="tile-dark">
         <div class="tile-title-row" style="margin-bottom:6px;">
           <span class="tile-title" style="font-size:0.88rem;">🛠️ System &amp; Version</span>
-          <span class="pill pill-green">Überläufer v0.7.0</span>
+          <span class="pill pill-green">Überläufer v0.8.0</span>
         </div>
         <div class="tile-sub" id="setup-system-info">
           IndexedDB: prüfe…
@@ -3059,14 +3294,6 @@
 
       <input type="hidden" id="ev-id">
 
-      <div class="ev-deep-bar">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:0.76rem; font-weight:800; color:#cde3ff;">🔬 Einzel-Tiefenprüfung (alle Wildarten)</span>
-          <button type="button" class="btn-sm btn-deep-species" id="btn-ev-deep-species" style="padding:5px 10px; font-size:0.72rem;" onclick="runDeepSpeciesFromEditModal()">🔬 KI-Tiefenprüfung</button>
-        </div>
-        <div id="ev-species-deep-summary" style="display:none; margin-top:7px;" class="species-deep-box"></div>
-      </div>
-
       <div class="form-row">
         <label class="app-label">Schnellwahl Wildart (1 Tipp – ohne Scrollen)</label>
         <div class="quick-species-grid" id="ev-quick-species-grid">
@@ -3081,6 +3308,14 @@
           <button type="button" class="quick-sp-btn" data-cat="MARDERHUND" onclick="selectEditQuickSpecies('MARDERHUND')">🦝 Enok</button>
           <button type="button" class="quick-sp-btn" data-cat="HASE" onclick="selectEditQuickSpecies('HASE')">🐇 Hase</button>
         </div>
+      </div>
+
+      <div class="ev-deep-bar">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:0.76rem; font-weight:800; color:#cde3ff;">🔬 Einzel-Tiefenprüfung (alle Wildarten)</span>
+          <button type="button" class="btn-sm btn-deep-species" id="btn-ev-deep-species" style="padding:5px 10px; font-size:0.72rem;" onclick="runDeepSpeciesFromEditModal()">🔬 KI-Tiefenprüfung</button>
+        </div>
+        <div id="ev-species-deep-summary" style="display:none; margin-top:7px;" class="species-deep-box"></div>
       </div>
 
       <div class="form-grid-2 form-row">
@@ -3150,11 +3385,14 @@
       </div>
       <div id="ev-duration-hint" style="font-size:0.72rem; color:#bfe3ca; margin:-4px 0 9px;">Verweildauer: --</div>
 
-      <!-- Schwarzwild-Aufschlüsselung (alle 8 Sauenmatrix-Zähler) -->
+      <!-- Schwarzwild-Aufschlüsselung (Sauenmatrix-Zähler + manueller FG-Stepper) -->
       <div id="ev-boar-panel" class="tile-dark" style="padding:10px; margin-bottom:10px; border-color:var(--tile-green-border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
           <span style="font-size:0.8rem; font-weight:900; color:var(--accent-green);">🐗 Schwarzwild-Aufschlüsselung</span>
-          <span class="pill pill-green" id="ev-boar-sum-pill">Summe: 0</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn-sm btn-no" style="padding:3px 8px; font-size:0.68rem;" onclick="resetEditBoarCounters()" title="Alle Schwarzwild-Zähler auf 0 setzen">↺ Alle 0</button>
+            <span class="pill pill-green" id="ev-boar-sum-pill">Summe: 0</span>
+          </div>
         </div>
         <div class="stepper-grid">
           <div class="stepper-box">
@@ -3190,7 +3428,15 @@
             </div>
           </div>
           <div class="stepper-box">
-            <span class="stepper-label">F<small>Frischling</small></span>
+            <span class="stepper-label">FG<small>gestr. ~bis 10 kg</small></span>
+            <div class="stepper-ctrl">
+              <button type="button" class="stepper-btn" onclick="stepBoarField('frischlingGestreift', -1)">−</button>
+              <span class="stepper-val" id="ev-b-frischlingGestreift">0</span>
+              <button type="button" class="stepper-btn" onclick="stepBoarField('frischlingGestreift', 1)">+</button>
+            </div>
+          </div>
+          <div class="stepper-box">
+            <span class="stepper-label">F<small>Frischl. 10–20 kg</small></span>
             <div class="stepper-ctrl">
               <button type="button" class="stepper-btn" onclick="stepBoarField('frischling', -1)">−</button>
               <span class="stepper-val" id="ev-b-frischling">0</span>
@@ -3198,7 +3444,7 @@
             </div>
           </div>
           <div class="stepper-box fuzzy">
-            <span class="stepper-label">GROSS<small>stark unklar</small></span>
+            <span class="stepper-label">GROSS<small>starkes Stück unklar</small></span>
             <div class="stepper-ctrl">
               <button type="button" class="stepper-btn" onclick="stepBoarField('grossUnklar', -1)">−</button>
               <span class="stepper-val" id="ev-b-grossUnklar">0</span>
@@ -3206,7 +3452,7 @@
             </div>
           </div>
           <div class="stepper-box fuzzy">
-            <span class="stepper-label">KLEIN<small>mittel/klein</small></span>
+            <span class="stepper-label">ÜF/KLEIN<small>&gt;20 kg / mittel unkl.</small></span>
             <div class="stepper-ctrl">
               <button type="button" class="stepper-btn" onclick="stepBoarField('kleinUnklar', -1)">−</button>
               <span class="stepper-val" id="ev-b-kleinUnklar">0</span>
@@ -3433,6 +3679,17 @@
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     }
 
+    function openModalBackdrop(modalOrId) {
+      const modal = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
+      if (!modal) return;
+      modal.classList.add("open");
+      const sheet = modal.querySelector(".modal-sheet");
+      if (sheet) {
+        sheet.scrollTop = 0;
+        requestAnimationFrame(() => { sheet.scrollTop = 0; });
+      }
+    }
+
     let __toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById("app-toast");
@@ -3618,7 +3875,7 @@
 
       const pill = document.getElementById("logo-mode-pill");
       if (pill) {
-        pill.textContent = dataUrl ? "Eigenes Logo" : "Original (v0.7.0)";
+        pill.textContent = dataUrl ? "Eigenes Logo" : "Original (v0.8.0)";
         pill.className = dataUrl ? "pill pill-blue" : "pill pill-green";
       }
 
@@ -4195,7 +4452,7 @@
         await populateSpotSelect(spotEl, "", true);
       }
 
-      modal.classList.add("open");
+      openModalBackdrop(modal);
       setTimeout(() => nameEl && nameEl.focus(), 120);
     }
 
@@ -4620,9 +4877,22 @@
       return n;
     }
 
+    function isScreenshotImageFile(file, exif) {
+      const name = String(file?.name || "");
+      const type = String(file?.type || "").toLowerCase();
+      if (/(screenshot|bildschirmfoto|screen[\s_-]?shot|screencap)/i.test(name)) return true;
+      if (/\.png$/i.test(name) || type === "image/png") return true;
+      const hasCameraExif = Boolean(exif && (exif.dateTimeOriginal || exif.dateTime || exif.make || exif.model));
+      if (!hasCameraExif) return true;
+      return false;
+    }
+
     function checkTimestampPlausibility(tsMs, timeSource, kind) {
       const minTs = new Date(2020, 0, 1).getTime();
       const maxTs = Date.now() + 24 * 3600 * 1000;
+      if (timeSource === "SCREENSHOT") {
+        return { suspect: false, needsOcrTime: true, reason: "Screenshot/ohne EXIF – Wildkamera-Infobalken wird per OCR gelesen" };
+      }
       if (!tsMs || isNaN(tsMs)) {
         return { suspect: true, reason: "Kein Zeitstempel gefunden" };
       }
@@ -4633,7 +4903,7 @@
         return { suspect: true, reason: "Datum liegt in der Zukunft" };
       }
       if (kind === "VIDEO" && timeSource === "FILE_MTIME") {
-        return { suspect: false, needsOcrTime: true, reason: "MP4-Zeit evtl. Konvertierungszeit (KI liest Infobalken)" };
+        return { suspect: false, needsOcrTime: true, reason: "Video-Zeit evtl. Konvertierungszeit (KI liest Infobalken)" };
       }
       return { suspect: false, needsOcrTime: timeSource === "FILE_MTIME", reason: "" };
     }
@@ -4801,15 +5071,23 @@
       const headBuf = await file.slice(0, Math.min(file.size, 262144)).arrayBuffer();
       const exif = parseJpegExif(headBuf);
 
-      let rawTs = parseExifDateToMs(exif.dateTimeOriginal || exif.dateTime);
-      let timeSource = rawTs ? "EXIF" : null;
-      if (!rawTs) {
-        rawTs = parseFilenameDateToMs(file.name);
-        if (rawTs) timeSource = "FILENAME";
-      }
-      if (!rawTs) {
+      let rawTs = null;
+      let timeSource = null;
+      if (isScreenshotImageFile(file, exif)) {
+        // Screenshots, .png oder Fotos ohne Kamera-EXIF niemals über Handy-Dateinamen/-Datum datieren -> Infobalken-OCR!
         rawTs = file.lastModified || Date.now();
-        timeSource = "FILE_MTIME";
+        timeSource = "SCREENSHOT";
+      } else {
+        rawTs = parseExifDateToMs(exif.dateTimeOriginal || exif.dateTime);
+        timeSource = rawTs ? "EXIF" : null;
+        if (!rawTs) {
+          rawTs = parseFilenameDateToMs(file.name);
+          if (rawTs) timeSource = "FILENAME";
+        }
+        if (!rawTs) {
+          rawTs = file.lastModified || Date.now();
+          timeSource = "FILE_MTIME";
+        }
       }
 
       const url = URL.createObjectURL(file);
@@ -5345,6 +5623,7 @@
       let errors = 0;
       const errorDetails = [];
       let suspectCount = 0;
+      let clockResetSuspectCount = 0;
 
       try {
         await acquireScreenWakeLock();
@@ -5407,7 +5686,12 @@
             knownFingerprints.add(fingerprint);
             added++;
             if (item.exifModel === "AVI-MJPEG") aviCount++;
-            if (item.timeSuspect) suspectCount++;
+            if (item.timeSuspect) {
+              suspectCount++;
+              if (item.timeSource !== "SCREENSHOT" && item.timeSource !== "FILE_MTIME") {
+                clockResetSuspectCount++;
+              }
+            }
           } catch (err) {
             errors++;
             errorDetails.push({ name: f.name, msg: err?.message || "Unbekannter Lesefehler" });
@@ -5435,9 +5719,10 @@
       if (errors > 0) msg += ` · ❌ ${errors} Fehler`;
       showToast(msg);
 
-      if (added > 0 && suspectCount > 0) {
+      // Batteriewechsel-Retter nur automatisch anbieten, wenn ein relevanter Anteil des Stapels verstellt ist (nicht bei 1–2 Ausreißern)
+      if (added >= 3 && clockResetSuspectCount >= 3 && (clockResetSuspectCount / added) >= 0.25) {
         setTimeout(() => {
-          if (confirm(`⚠️ Bei ${suspectCount} Datei(en) wirkt die Kamera-Uhrzeit unplausibel (z. B. nach Batteriewechsel). Jetzt den Batteriewechsel-Retter öffnen?`)) {
+          if (confirm(`⚠️ Bei ${clockResetSuspectCount} von ${added} Dateien wirkt die Kamera-Uhrzeit verstellt (z. B. nach Batteriewechsel). Jetzt den Batteriewechsel-Retter öffnen?`)) {
             openTimeFixModal(batchId);
           }
         }, 300);
@@ -5613,23 +5898,18 @@
         if (__aiWorkerState !== "IDLE" || __isImporting) {
           acquireScreenWakeLock();
         }
-        // Beim Zurückwechseln aus der Sauenmatrix automatisch prüfen, was drüben bereits übernommen wurde
-        autoDismissExistingSmxVisits().then((cnt) => {
-          if (cnt > 0 || currentTab === "uebergabe") {
-            renderUebergabeView();
-            if (cnt > 0) renderPruefenVisits(false);
-          }
-          refreshDiagnostics();
-        }).catch(() => {});
+        // Beim Zurückwechseln aus der Sauenmatrix Doppelgänger-Status nur anzeigen (niemals stumm ausblenden/löschen)
+        if (currentTab === "uebergabe") {
+          renderUebergabeView().catch(() => {});
+        }
+        refreshDiagnostics().catch(() => {});
       }
     });
 
     window.addEventListener("storage", (ev) => {
       if (ev && (ev.key === "sm_logs_v1" || ev.key === "sm_beifang_v1" || ev.key === "sm_cam_inbox_v1")) {
-        autoDismissExistingSmxVisits().then(() => {
-          renderUebergabeView();
-          refreshDiagnostics();
-        }).catch(() => {});
+        renderUebergabeView().catch(() => {});
+        refreshDiagnostics().catch(() => {});
       }
     });
 
@@ -5700,14 +5980,33 @@
       });
     }
 
-    // Sortiert offene Dateien: verlässliche Zeitstempel chronologisch, bei MP4/FILE_MTIME sauber nach Stapel & Dateiname (Laufnummer)
+    // Prüft, ob eine Aufnahme bereits eine verlässliche Kamerazeit für die 20-Min.-Vorab-Serienbildung hat
+    function hasReliablePreTime(item) {
+      if (!item || !item.effectiveTs) return false;
+      if (item.timeSuspect) return false;
+      if (item.timeSource === "SCREENSHOT") return false;
+      if (item.timeSource === "FILE_MTIME" && !item.batchTimeFixed) return false;
+      return item.timeSource === "EXIF" || item.timeSource === "FILENAME" || item.timeSource === "INFOBAR_OCR" || Boolean(item.batchTimeFixed);
+    }
+
+    // Prüft, ob eine offene Datei vor der 20-Min.-Serienbildung erst per Infobalken-OCR datiert werden muss
+    function needsPreOcrBeforeSeries(item) {
+      if (!item || item.status !== "PENDING") return false;
+      if (hasReliablePreTime(item)) return false;
+      if (item.preOcrAttempted) return false;
+      return Array.isArray(item.aiBlobs) && item.aiBlobs.length > 0;
+    }
+
+    // Sortiert offene Dateien: verlässliche Zeitstempel chronologisch, ohne verlässliche Zeit nach Stapel & Dateiname
     function sortPendingQueueItems(items) {
       return [...items].sort((a, b) => {
-        const aReliable = (a.timeSource === "EXIF" || a.timeSource === "FILENAME" || a.timeSource === "INFOBAR_OCR") && !a.timeSuspect;
-        const bReliable = (b.timeSource === "EXIF" || b.timeSource === "FILENAME" || b.timeSource === "INFOBAR_OCR") && !b.timeSuspect;
-        if (aReliable && bReliable) {
+        const aRel = hasReliablePreTime(a);
+        const bRel = hasReliablePreTime(b);
+        if (aRel && bRel) {
           const diff = (a.effectiveTs || 0) - (b.effectiveTs || 0);
           if (diff !== 0) return diff;
+        } else if (aRel !== bRel) {
+          return aRel ? -1 : 1;
         }
         const batchCmp = String(a.batchId || "").localeCompare(String(b.batchId || ""));
         if (batchCmp !== 0) return batchCmp;
@@ -5717,40 +6016,242 @@
       });
     }
 
-    // Baut das nächste Sammel-Paket (4–6 Bilder; bei Einstellung 5 passen 2 Videos à 3 Standbilder = 6 Bilder sauber zusammen)
-    function buildNextAiPacket(pendingItems, maxImages) {
-      const packet = [];
-      let imageCount = 0;
-
-      for (const item of pendingItems) {
-        const frames = Array.isArray(item.aiBlobs) && item.aiBlobs.length > 0 ? item.aiBlobs : [];
-        if (frames.length === 0) continue;
-
-        const allowTwoVideos = (maxImages === 5 && packet.length === 1 && packet[0].kind === "VIDEO" && item.kind === "VIDEO" && (imageCount + frames.length) <= 6);
-        const limit = allowTwoVideos ? 6 : maxImages;
-
-        if (packet.length > 0 && (imageCount + frames.length) > limit) {
-          break;
-        }
-        packet.push(item);
-        imageCount += frames.length;
-        if (imageCount >= limit) break;
-      }
-      return { packet, imageCount };
-    }
-
-    // Exakte Berechnung der benötigten API-Pakete (identisch zum echten Versand)
-    function estimatePendingPackets(pendingItems, maxImages) {
-      const sorted = sortPendingQueueItems(pendingItems).filter(x => Array.isArray(x.aiBlobs) && x.aiBlobs.length > 0);
+    // Zerlegt eine zusammenhängende Serie in 1..N verknüpfte Pakete (behält 2×Video=6-Bilder-Regel bei Einstellung 5)
+    function splitItemsIntoPackets(items, maxImages) {
+      const packets = [];
       let idx = 0;
-      let packs = 0;
-      while (idx < sorted.length) {
-        const { packet } = buildNextAiPacket(sorted.slice(idx), maxImages);
+      while (idx < items.length) {
+        const packet = [];
+        let imageCount = 0;
+        for (let j = idx; j < items.length; j++) {
+          const item = items[j];
+          const frames = Array.isArray(item.aiBlobs) && item.aiBlobs.length > 0 ? item.aiBlobs : [];
+          if (frames.length === 0) continue;
+          const allowTwoVideos = (maxImages === 5 && packet.length === 1 && packet[0].kind === "VIDEO" && item.kind === "VIDEO" && (imageCount + frames.length) <= 6);
+          const limit = allowTwoVideos ? 6 : maxImages;
+          if (packet.length > 0 && (imageCount + frames.length) > limit) break;
+          packet.push(item);
+          imageCount += frames.length;
+          if (imageCount >= limit) break;
+        }
         if (packet.length === 0) break;
-        packs++;
+        packets.push({ items: packet, imageCount });
         idx += packet.length;
       }
-      return packs;
+      return packets;
+    }
+
+    // Sucht bereits ausgewertete (DONE) Aufnahmen derselben fortlaufenden Serie (für nahtloses Fortsetzen nach Pause/Limit)
+    function findPriorDoneItemsForSeries(firstPendingItem, allDoneItems, gapMs) {
+      if (!firstPendingItem || !hasReliablePreTime(firstPendingItem) || !Array.isArray(allDoneItems) || allDoneItems.length === 0) {
+        return [];
+      }
+      const locKey = getLocationStreamKey(firstPendingItem);
+      const sameLocDone = allDoneItems
+        .filter(d => d && d.status === "DONE" && hasReliablePreTime(d) && getLocationStreamKey(d) === locKey && (d.effectiveTs || 0) <= (firstPendingItem.effectiveTs || 0))
+        .sort((a, b) => (a.effectiveTs || 0) - (b.effectiveTs || 0));
+      if (sameLocDone.length === 0) return [];
+
+      const chain = [];
+      let anchorTs = firstPendingItem.effectiveTs || 0;
+      for (let i = sameLocDone.length - 1; i >= 0; i--) {
+        const cand = sameLocDone[i];
+        const ts = cand.effectiveTs || 0;
+        if ((anchorTs - ts) <= gapMs) {
+          chain.unshift(cand);
+          anchorTs = ts;
+        } else {
+          break;
+        }
+      }
+      return chain;
+    }
+
+    // Erstellt einen kompakten Serien-Kontext aus bereits ausgewerteten Vorgänger-Aufnahmen derselben Serie
+    function buildSeriesContextSummary(priorDoneItems, spotName) {
+      if (!Array.isArray(priorDoneItems) || priorDoneItems.length === 0) return "";
+      const sorted = [...priorDoneItems].sort((a, b) => (a.effectiveTs || 0) - (b.effectiveTs || 0));
+      const tStart = formatTimeHHMM(sorted[0].effectiveTs);
+      const tEnd = formatTimeHHMM(sorted[sorted.length - 1].effectiveTs);
+      const byCat = new Map();
+      for (const it of sorted) {
+        const r = it.aiResult;
+        if (!r || !r.category || r.category === "LEERBILD") continue;
+        const cat = normalizeSpeciesCategory(r.category, r.speciesDetail, r.notes);
+        if (!byCat.has(cat)) byCat.set(cat, []);
+        byCat.get(cat).push(r);
+      }
+      const speciesParts = [];
+      for (const [cat, list] of byCat.entries()) {
+        if (cat === "SCHWARZWILD") {
+          const mb = mergeBoarBreakdownsMax(list);
+          const bd = formatBoarBreakdownText(mb.boarBreakdown);
+          speciesParts.push(`SCHWARZWILD (max. ${mb.maxCount}×${bd ? " · " + bd : ""})`);
+        } else {
+          const mx = Math.max(0, ...list.map(x => Number(x.totalCount || 0)));
+          const tr = list.find(x => x.isTrophy && x.trophyDetail)?.trophyDetail || "";
+          speciesParts.push(`${cat}${mx > 0 ? " (max. " + mx + "×)" : ""}${tr ? " [Trophäe: " + tr + "]" : ""}`);
+        }
+      }
+      const spTxt = speciesParts.length > 0 ? speciesParts.join("; ") : "bisher nur Leerbilder";
+      return `Vorgänger in dieser Serie (${sorted.length} Aufnahmen, ${tStart}–${tEnd} Uhr, ${spotName || "Standort"}): ${spTxt}. Nutze diesen Verlauf als Kontext für Licht/Anschnitt, prüfe aber jedes neue Bild ehrlich und trenne andere Wildarten sauber als eigene Kategorie ab!`;
+    }
+
+    // Bündelt alle offenen Aufnahmen VOR dem KI-Versand lokal in 20-Min.-Besuchsserien (Fotos & Videos gleichermaßen)
+    function buildSeriesPacketPlan(pendingItems, allDoneItems = [], maxImages = 5, gapMin = null) {
+      const gapMs = (gapMin || getVisitGapMinutes()) * 60000;
+      const valid = (pendingItems || []).filter(x => Array.isArray(x.aiBlobs) && x.aiBlobs.length > 0);
+      if (valid.length === 0) return [];
+
+      const reliableByLoc = new Map();
+      const unreliableByGroup = new Map();
+
+      for (const it of valid) {
+        const locKey = getLocationStreamKey(it);
+        if (hasReliablePreTime(it)) {
+          if (!reliableByLoc.has(locKey)) reliableByLoc.set(locKey, []);
+          reliableByLoc.get(locKey).push(it);
+        } else {
+          const uKey = `${locKey}||${it.batchId || "nobatch"}`;
+          if (!unreliableByGroup.has(uKey)) unreliableByGroup.set(uKey, []);
+          unreliableByGroup.get(uKey).push(it);
+        }
+      }
+
+      const rawSeries = [];
+      for (const [locKey, items] of reliableByLoc.entries()) {
+        items.sort((a, b) => {
+          const diff = (a.effectiveTs || 0) - (b.effectiveTs || 0);
+          if (diff !== 0) return diff;
+          return String(a.fileName || "").localeCompare(String(b.fileName || ""), undefined, { numeric: true, sensitivity: "base" });
+        });
+        let cur = [];
+        for (const it of items) {
+          if (cur.length === 0) {
+            cur.push(it);
+          } else {
+            const prev = cur[cur.length - 1];
+            if (((it.effectiveTs || 0) - (prev.effectiveTs || 0)) <= gapMs) {
+              cur.push(it);
+            } else {
+              rawSeries.push({ locKey, spotName: cur[0].spotName || "Standort", reliable: true, items: cur, sortTs: cur[0].effectiveTs || 0 });
+              cur = [it];
+            }
+          }
+        }
+        if (cur.length > 0) {
+          rawSeries.push({ locKey, spotName: cur[0].spotName || "Standort", reliable: true, items: cur, sortTs: cur[0].effectiveTs || 0 });
+        }
+      }
+
+      for (const [uKey, items] of unreliableByGroup.entries()) {
+        items.sort((a, b) => String(a.fileName || "").localeCompare(String(b.fileName || ""), undefined, { numeric: true, sensitivity: "base" }));
+        rawSeries.push({ locKey: uKey, spotName: items[0].spotName || "Standort", reliable: false, items, sortTs: Number.MAX_SAFE_INTEGER - 1000000 + (items[0].createdAt || 0) });
+      }
+
+      rawSeries.sort((a, b) => a.sortTs - b.sortTs);
+
+      // Pakete planen: Lange / fortgesetzte Serien als verknüpfte Einzelpakete („Serie X · Teil 1/3…“); kurze Einzelserien sauber bündeln ohne Serien zu zerschneiden
+      const plannedPackets = [];
+      let seriesSeqNo = 0;
+
+      // Kurz-Serien-Puffer (packt z. B. mehrere 1–2-Foto-Besuche platzsparend in 1 Free-Tier-Paket, ohne je eine Serie zu zerschneiden)
+      let smallBufItems = [];
+      let smallBufImages = 0;
+      let smallBufSeriesMap = [];
+
+      const flushSmallBuf = () => {
+        if (smallBufItems.length === 0) return;
+        const isSingleSeries = smallBufSeriesMap.length === 1;
+        const s0 = smallBufSeriesMap[0];
+        plannedPackets.push({
+          packet: smallBufItems,
+          imageCount: smallBufImages,
+          seriesLabel: isSingleSeries
+            ? (s0.reliable && s0.items.length > 1 ? `Serie ${s0.seriesNo} (${s0.items.length} Aufn.)` : `Paket (${smallBufItems.length} Aufn.)`)
+            : `${smallBufSeriesMap.length} kurze Serien`,
+          isLinkedSeries: isSingleSeries && s0.reliable && s0.items.length > 1,
+          partIndex: 1,
+          partTotal: 1,
+          seriesContext: "",
+          entrySeriesLabels: smallBufSeriesMap.reduce((acc, s) => {
+            s.items.forEach(() => acc.push(s.reliable ? `Serie ${s.seriesNo} (${s.spotName})` : `Ohne feste Zeit (${s.spotName})`));
+            return acc;
+          }, [])
+        });
+        smallBufItems = [];
+        smallBufImages = 0;
+        smallBufSeriesMap = [];
+      };
+
+      for (const ser of rawSeries) {
+        seriesSeqNo++;
+        const serWithNo = Object.assign({}, ser, { seriesNo: seriesSeqNo });
+        const priorDone = ser.reliable ? findPriorDoneItemsForSeries(ser.items[0], allDoneItems, gapMs) : [];
+        const parts = splitItemsIntoPackets(ser.items, maxImages);
+        if (parts.length === 0) continue;
+
+        const isMultiPartOrContinued = (parts.length > 1) || (priorDone.length > 0);
+        if (isMultiPartOrContinued) {
+          flushSmallBuf();
+          const priorImgCount = priorDone.reduce((s, d) => s + Math.max(1, Array.isArray(d.frameSecs) ? d.frameSecs.length : (d.kind === "VIDEO" ? 3 : 1)), 0);
+          const priorParts = priorDone.length > 0 ? Math.max(1, Math.ceil(priorImgCount / Math.max(1, maxImages))) : 0;
+          const totalParts = priorParts + parts.length;
+          const baseCtx = buildSeriesContextSummary(priorDone, ser.spotName);
+
+          parts.forEach((pt, pIdx) => {
+            const partNo = priorParts + pIdx + 1;
+            const partLabel = `Serie ${seriesSeqNo} · Teil ${partNo}/${totalParts}`;
+            plannedPackets.push({
+              packet: pt.items,
+              imageCount: pt.imageCount,
+              seriesLabel: partLabel,
+              isLinkedSeries: true,
+              partIndex: partNo,
+              partTotal: totalParts,
+              seriesContext: baseCtx,
+              entrySeriesLabels: pt.items.map(() => `${partLabel} (${ser.spotName})`)
+            });
+          });
+        } else {
+          // Passt komplett in 1 Paket
+          const singlePart = parts[0];
+          const allowTwoVideosBuf = (
+            maxImages === 5 &&
+            smallBufItems.length === 1 &&
+            smallBufItems[0].kind === "VIDEO" &&
+            singlePart.items.length === 1 &&
+            singlePart.items[0].kind === "VIDEO" &&
+            (smallBufImages + singlePart.imageCount) <= 6
+          );
+          const cap = allowTwoVideosBuf ? 6 : maxImages;
+          if (smallBufItems.length > 0 && (smallBufImages + singlePart.imageCount) > cap) {
+            flushSmallBuf();
+          }
+          smallBufItems = smallBufItems.concat(singlePart.items);
+          smallBufImages += singlePart.imageCount;
+          smallBufSeriesMap.push(serWithNo);
+        }
+      }
+      flushSmallBuf();
+      return plannedPackets;
+    }
+
+    // Liefert das nächste KI-Paket inkl. Serien-Kontext (verwendet exakt denselben Planer wie estimatePendingPackets)
+    function buildNextAiPacket(pendingItems, maxImages, allDoneItems = []) {
+      const plan = buildSeriesPacketPlan(pendingItems, allDoneItems, maxImages);
+      if (plan.length === 0) return { packet: [], imageCount: 0, seriesLabel: "", isLinkedSeries: false, partIndex: 1, partTotal: 1, seriesContext: "", entrySeriesLabels: [] };
+      return plan[0];
+    }
+
+    // Exakte Berechnung der benötigten API-Pakete (inkl. eventueller Vorab-OCR-Pakete für Videos/Screenshots)
+    function estimatePendingPackets(pendingItems, maxImages, allDoneItems = []) {
+      const valid = (pendingItems || []).filter(x => Array.isArray(x.aiBlobs) && x.aiBlobs.length > 0);
+      if (valid.length === 0) return 0;
+      const preOcrCount = valid.filter(needsPreOcrBeforeSeries).length;
+      const preOcrPacks = preOcrCount > 0 ? Math.ceil(preOcrCount / 6) : 0;
+      const seriesPacks = buildSeriesPacketPlan(valid, allDoneItems, maxImages).length;
+      return preOcrPacks + seriesPacks;
     }
 
 
@@ -7026,7 +7527,8 @@
         "   - GOLDSCHAKAL vs. FUCHS / WOLF: Hochläufiger als Fuchs, kürzerer Schwanz mit dunkler Spitze, deutlich kleiner als Wolf -> immer isUncertain=true.",
         "   - WOLF vs. HUND: Hochläufig, gerade Rückenlinie, breiter Schädel, hängende gerade Rute mit dunkler Spitze -> immer isUncertain=true.",
         "3. WEITERE ARTEN: HASE (lange Löffel, lange Hinterläufe, gekrümmter Rücken, kurze Blume), VOGEL, HAUSTIER (Hund/Hauskatze), STOERUNG (Mensch/Fahrzeug), BESONDERES (Luchs, Otter, Biber, Elch), LEERBILD (kein Tier/Mensch – nur Vegetation/Lichtreflex), UNKLAR.",
-        "4. STRENGER GELB-SCHUTZ & EHRLICHKEIT:",
+        "3b. RAND- & ECKEN-PRÜFPFLICHT VOR LEERBILD: Prüfe vor LEERBILD zwingend alle vier Bildränder, untere Ecken und Schattenbereiche auf kleine Frischlinge oder angeschnittene Tiere. Im Zweifel niemals still LEERBILD wählen, sondern die Art oder UNKLAR.",
+        "4. EHRLICHKEIT & SICHERHEIT:",
         "   - Setze isUncertain=true (und confidence='NIEDRIG' oder 'MITTEL'), sobald nur angeschnittene Körperteile, bloßes Augenleuchten, starke Unschärfe, Nebel/Überbelichtung oder Verwechslungsgefahr vorliegen.",
         "   - Beschreibe in keyFeatures knapp die wirklich sichtbaren Merkmale (z. B. 'schwarzer Spiegelrand + langer Wedel -> Damwild' oder 'Gesichtsstreifen + Stummelschwanz -> Dachs').",
         "   - Falls eine Verwechslungsart denkbar bleibt, nenne sie in alternativeSpecies (sonst '').",
@@ -7162,12 +7664,17 @@
         v.notes = String(r.notes).trim();
       }
 
-      // Ampel & Gelb-Schutz sauber aktualisieren (bestehende Zeit-Warnungen behalten!)
+      // Ampel sauber aktualisieren (v0.8.0: Gelb nur bei UNKLAR, seltenen Arten, Zeitfehlern, unklarer Trophäe, unsicherem Leerbild oder SW=0)
       const existingTimeReasons = (v.yellowReasons || []).filter(x => /Zeit|EXIF|Datumssprung|Dreher|Infobalken|Batterie/i.test(x));
-      if (normCat === "LEERBILD" && v.reviewState === "OPEN" && !r.isUncertain && v.confidence === "HOCH") {
-        v.ampel = "TRASH";
-        v.reviewState = "TRASHED";
-        v.yellowReasons = [];
+      if (normCat === "LEERBILD" && v.reviewState === "OPEN") {
+        if (r.isUncertain || v.confidence === "NIEDRIG") {
+          v.yellowReasons = Array.from(new Set([...existingTimeReasons, "Unsicheres Leerbild prüfen"]));
+          v.ampel = "YELLOW";
+        } else {
+          v.ampel = "TRASH";
+          v.reviewState = "TRASHED";
+          v.yellowReasons = [];
+        }
       } else if (v.reviewState === "OPEN") {
         const yReasons = [...existingTimeReasons];
         if (normCat === "UNKLAR") yReasons.push("Art unklar");
@@ -7175,10 +7682,7 @@
         if (normCat === "SCHAKAL") yReasons.push("Goldschakal-Verdacht prüfen");
         if (normCat === "WILDKATZE") yReasons.push("Wildkatzen-Verdacht prüfen");
         if (normCat === "BESONDERES") yReasons.push("Besondere Art prüfen");
-        if (r.isUncertain) yReasons.push("KI unsicher");
-        if (v.confidence === "NIEDRIG") yReasons.push("Niedrige Sicherheit");
-        else if (v.confidence === "MITTEL") yReasons.push("Mittlere KI-Sicherheit prüfen");
-        if (v.speciesDeepAlt) yReasons.push(`Verwechslungsgefahr: ${v.speciesDeepAlt}`);
+        if (v.isTrophy && v.trophyConfidence === "UNKLAR") yReasons.push("Trophäe unscharf/unklar");
         if (normCat === "SCHWARZWILD" && v.maxCount === 0) yReasons.push("Stückzahl 0 prüfen");
         v.yellowReasons = Array.from(new Set(yReasons));
         v.ampel = v.yellowReasons.length > 0 ? "YELLOW" : "GREEN";
@@ -7401,18 +7905,187 @@
       required: ["results"]
     };
 
-    async function callGeminiForPacket(packet, modelName, apiKey, signal) {
+    const PRE_OCR_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        results: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              entryIndex: { type: "INTEGER" },
+              ocrTimestamp: { type: "STRING" },
+              ocrTempC: { type: "STRING" },
+              ocrCameraInfo: { type: "STRING" }
+            },
+            required: ["entryIndex", "ocrTimestamp", "ocrTempC", "ocrCameraInfo"]
+          }
+        }
+      },
+      required: ["results"]
+    };
+
+    // Liest vor der 20-Min.-Serienbildung schnell & günstig nur Datum/Uhrzeit aus Wildkamera-Infobalken (für Screenshots, konvertierte Videos & Zeit-Ausreißer)
+    async function callGeminiPreOcrPacket(packet, modelName, apiKey, signal) {
+      const parts = [
+        {
+          text: [
+            "Du bist ein präziser OCR-Leser für deutsche Wildkamera-Infobalken (Fotos, Video-Starttafeln und Handy-Screenshots von Wildkamera-Bildern).",
+            `Lies für die folgenden ${packet.length} Einträge (entryIndex 0 bis ${packet.length - 1}) AUSSCHLIESSLICH Datum, Uhrzeit, Temperatur und eventuelle Kamera-Kennung aus dem eingebrannten Wildkamera-Infobalken.`,
+            "STRENGE REGELN:",
+            "1. SCREENSHOT-SCHUTZ: Wenn ein Bild ein Handy-Screenshot ist, IGNORIERE die Smartphone-Statusleiste ganz oben (Handy-Uhrzeit, Akku, Empfang, App-Kopfzeile) KOMPLETT! Lies NUR den eingebrannten Wildkamera-Infobalken direkt am Wildkamera-Foto/-Video.",
+            "2. DEUTSCHES DATUMSFORMAT: Deutsche Wildkameras drucken fast immer TT.MM.JJJJ (Tag.Monat.Jahr) oder JJJJ-MM-TT! Niemals Tag und Monat ins US-Format drehen (01.11.2026 = 2026-11-01, NICHT 11. Januar!). Nur wenn ausdrücklich AM/PM oder eine zweite Zahl > 12 steht, gilt US-Format.",
+            "3. FORMAT: Gib ocrTimestamp strikt als 'YYYY-MM-DD HH:MM:SS' aus (oder '' falls kein Wildkamera-Infobalken lesbar ist – niemals raten!).",
+            "4. ocrTempC als kurzen Text (z. B. '4°C' oder ''), ocrCameraInfo als Kameraname/-modell falls lesbar (sonst '')."
+          ].join("\n")
+        }
+      ];
+
+      for (let idx = 0; idx < packet.length; idx++) {
+        const item = packet[idx];
+        const firstBlob = Array.isArray(item.aiBlobs) && item.aiBlobs.length > 0 ? item.aiBlobs[0] : item.thumbBlob;
+        if (!firstBlob) continue;
+        const b64 = await blobToBase64Pure(firstBlob);
+        const typeTag = item.timeSource === "SCREENSHOT"
+          ? "SCREENSHOT (Handy-Statusleiste oben strikt ignorieren!)"
+          : (item.kind === "VIDEO" ? "VIDEO-STARTBILD" : "FOTO");
+        parts.push({
+          text: `Eintrag #${idx} | ${typeTag} | Datei: ${item.fileName} | Balken-Position: ${item.stripPosition || "auto"}`
+        });
+        parts.push({ inline_data: { mime_type: "image/jpeg", data: b64 } });
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          temperature: 0.0,
+          responseMimeType: "application/json",
+          responseSchema: PRE_OCR_SCHEMA
+        }
+      };
+
+      const reqCtrl = new AbortController();
+      let timedOut = false;
+      const onParentAbort = () => reqCtrl.abort();
+      if (signal) {
+        if (signal.aborted) reqCtrl.abort();
+        else signal.addEventListener("abort", onParentAbort, { once: true });
+      }
+      const timeoutId = setTimeout(() => { timedOut = true; reqCtrl.abort(); }, 45000);
+
+      let resp;
+      try {
+        resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: reqCtrl.signal
+        });
+      } catch (fetchErr) {
+        if (timedOut) {
+          const tErr = new Error("Zeitüberschreitung bei Vorab-OCR (45 Sek.)");
+          tErr.isTimeout = true;
+          throw tErr;
+        }
+        throw fetchErr;
+      } finally {
+        clearTimeout(timeoutId);
+        if (signal) signal.removeEventListener("abort", onParentAbort);
+      }
+
+      const rawText = await resp.text();
+      let parsedJson = null;
+      try { parsedJson = JSON.parse(rawText); } catch (e) {}
+
+      if (!resp.ok) {
+        const err = new Error(parsedJson?.error?.message || rawText.slice(0, 220) || `HTTP ${resp.status}`);
+        err.httpStatus = resp.status;
+        err.apiStatus = parsedJson?.error?.status || "";
+        err.rawDetails = rawText;
+        throw err;
+      }
+
+      const candidateText = parsedJson?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleanText = candidateText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      let resultObj;
+      try {
+        resultObj = JSON.parse(cleanText);
+      } catch (e) {
+        const pErr = new Error("Fehlerhaftes JSON bei Vorab-OCR");
+        pErr.isParseError = true;
+        throw pErr;
+      }
+      return Array.isArray(resultObj?.results) ? resultObj.results : [];
+    }
+
+    function applyPreOcrResultToItem(item, ocrEntry) {
+      item.preOcrAttempted = true;
+      const rawStr = String(ocrEntry?.ocrTimestamp || "").trim();
+      if (ocrEntry?.ocrTempC) item.preOcrTempC = String(ocrEntry.ocrTempC).trim();
+      if (ocrEntry?.ocrCameraInfo) item.preOcrCameraInfo = String(ocrEntry.ocrCameraInfo).trim();
+
+      let ocrTsRaw = parseOcrDateToMs(rawStr);
+      const minTs = new Date(2020, 0, 1).getTime();
+      const maxTs = Date.now() + 24 * 3600 * 1000;
+      if (ocrTsRaw && ocrTsRaw > maxTs) {
+        const dFut = new Date(ocrTsRaw);
+        const curD = dFut.getDate(), curM = dFut.getMonth() + 1;
+        if (curD <= 12 && curM <= 12 && curD !== curM) {
+          const swapped = new Date(dFut.getFullYear(), curD - 1, curM, dFut.getHours(), dFut.getMinutes(), dFut.getSeconds());
+          if (!isNaN(swapped.getTime()) && swapped.getTime() >= minTs && swapped.getTime() <= maxTs) {
+            ocrTsRaw = swapped.getTime();
+          }
+        }
+      }
+
+      if (ocrTsRaw && ocrTsRaw >= minTs && ocrTsRaw <= maxTs) {
+        const appliedOffsetMs = ((item.timeSource === "FILE_MTIME" || item.timeSource === "SCREENSHOT") && item.batchTimeFixed) ? 0 : (item.timeOffsetMs || 0);
+        if (!item.fileRawTs) item.fileRawTs = item.rawTs;
+        item.rawTs = ocrTsRaw;
+        item.timeOffsetMs = appliedOffsetMs;
+        item.effectiveTs = ocrTsRaw + appliedOffsetMs;
+        item.timeSource = "INFOBAR_OCR";
+        item.timeSuspect = false;
+        item.timeWarnReason = "";
+        item.needsOcrTime = false;
+      } else {
+        item.timeSuspect = true;
+        if (item.timeSource === "SCREENSHOT") {
+          item.timeWarnReason = "Screenshot: Wildkamera-Infobalken nicht lesbar (Zeit prüfen!)";
+        } else if (item.kind === "VIDEO") {
+          item.timeWarnReason = "Infobalken nicht lesbar (Video-Dateizeit prüfen!)";
+        } else {
+          item.timeWarnReason = "Aufnahmezeit nur aus Dateidatum (prüfen!)";
+        }
+      }
+      return item;
+    }
+
+    async function callGeminiForPacket(packet, modelName, apiKey, signal, packetMeta = null) {
       const allCameras = await idbGetAll("cameras").catch(() => []);
       const camById = new Map(allCameras.map(c => [c.id, c]));
+      const gapMinNow = getVisitGapMinutes();
+      const seriesHeaderLines = [];
+      if (packetMeta && packetMeta.isLinkedSeries) {
+        seriesHeaderLines.push(
+          `SERIEN-MODUS (${packetMeta.seriesLabel || "Besuchs-Serie"}): Alle Einträge dieses Pakets gehören chronologisch zu EINER zusammenhängenden Aufnahmereihe am selben Standort (max. ${gapMinNow} Min. Lücke zwischen Bildern). Nutze den Serien-Zusammenhang zur sicheren Bestätigung von Art und Stückzahl – ABER trenne eine klar andere Wildart (z. B. Reh vs. Sauen vs. Dachs) trotzdem strikt mit ihrer eigenen category ab!`
+        );
+        if (packetMeta.seriesContext) {
+          seriesHeaderLines.push(`BISHERIGER SERIEN-STAND: ${packetMeta.seriesContext}`);
+        }
+      }
 
       const parts = [
         {
           text: [
             "Du bist ein erfahrener, streng konservativer Wildkamera-Auswerter für ein deutsches Waldrevier (Norddeutschland / Niedersachsen).",
             `Du erhältst ${packet.length} Einträge (entryIndex 0 bis ${packet.length - 1}). Ein Foto besteht aus 1 Bild, ein Video aus bis zu 3 Standbildern desselben Clips (Standbild 1 liegt bewusst ganz am Videoanfang für eventuelle Start-Info-Tafeln; Standbilder 2 & 3 sind lokal nach Schärfe & Bewegung ausgewählt).`,
+            ...seriesHeaderLines,
             "Regeln für die Auswertung:",
             "1. Bestimme für jeden Eintrag die exakte Einzel-Kategorie (KEIN Sammeltopf Raubwild!): SCHWARZWILD, REHWILD, ROTWILD (Rothirsch/Alttier/Kalb – klar getrennt von Dam- & Rehwild), DAMWILD, FUCHS, DACHS, MARDER (Stein-/Baummarder, Iltis, Wiesel), MARDERHUND (Enok – niemals als Marder!), WASCHBAER, HASE (Feldhase/Wildkaninchen – strikt getrennt von Raubwild!), SCHAKAL (Goldschakal), WILDKATZE (klar getrennt von Hauskatze/HAUSTIER!), WOLF, STOERUNG (Mensch/Fahrzeug/Traktor/Radfahrer), BESONDERES (z. B. Luchs, Biber, Otter, Elch), HAUSTIER (Hund/Hauskatze), VOGEL, LEERBILD (kein Tier/Mensch) oder UNKLAR.",
-            "2. STRENGER GELB-SCHUTZ (KONSERVATIV AUSWERTEN!): Setze zwingend isUncertain=true UND confidence='NIEDRIG' oder 'MITTEL' (niemals 'HOCH'!), sobald EINER der folgenden Fälle zutrifft:",
+            "1b. RAND- & ECKEN-PRÜFPFLICHT VOR LEERBILD (SEHR WICHTIG!): Prüfe VOR der Einstufung als LEERBILD zwingend ALLE vier Bildränder, die unteren Ecken und dunkle Schattenbereiche auf kleine, angeschnittene oder tief am Boden laufende Tiere (insbesondere kleine Frischlinge, Hasen, Marder, Dachse oder nur Rücken/Haupt/Ohren am Rand). Sobald am Bildrand auch nur ein möglicher Tierkörper, Schatten mit Kontur oder Augenleuchten erkennbar ist, NIEMALS LEERBILD wählen – sondern die erkannte Wildart oder UNKLAR!",
+            "2. KONSERVATIVE EINSTUFUNG: Setze isUncertain=true UND confidence='NIEDRIG' oder 'MITTEL' (niemals 'HOCH'!), sobald EINER der folgenden Fälle zutrifft:",
             "   - Nur angeschnittene Körperteile (z. B. nur Lauf, Rücken oder Spiegel am Bildrand),",
             "   - Nur Augenleuchten (Tapetum lucidum) im Dunkeln ohne klare Körpersilhouette,",
             "   - Starke Bewegungsunschärfe, IR-Überbelichtung, Nebel/Regen oder starke Verdeckung durch Äste/Bewuchs,",
@@ -7445,10 +8118,11 @@
             "   - EHRLICHKEITSPFLICHT: Setze trophyConfidence ('SICHER', 'TEILWEISE', 'UNKLAR' oder 'KEINE'). Wenn Enden im dunklen/unscharfen Bild nicht sicher zählbar sind, KEINE Enden erfinden -> trophyDetail='Geweih/Enden nicht sicher zählbar', trophyClass='', trophyConfidence='UNKLAR'.",
             "   - Kein Trophäenträger: isTrophy=false, trophyType='KEINE', trophyClass='', trophyDetail='', trophyStatus='KEINE', coatColor='', trophyConfidence='KEINE'.",
             "5. Zähle bei totalCount das Maximum gleichzeitig sichtbarer Individuen auf EINEM Bild des Eintrags (nicht über Video-Frames addieren!).",
-            "6. Bei SCHWARZWILD: Verteile totalCount auf boarBreakdown. Nur wenn Geschlecht/Klasse wirklich sicher erkennbar ist (z. B. Pinsel/Waffen/Klötze -> keiler, Striche/führend -> bache, typische Streifen/geringe Größe -> frischling), nutze exakte Klassen. Sonst grossUnklar, kleinUnklar oder unbekannt. Summe muss totalCount entsprechen; bei Nicht-Schwarzwild alle Werte 0.",
-            "7. INFOBALKEN- & VIDEO-START-INFO-OCR (SEHR WICHTIG):",
+            "6. Bei SCHWARZWILD: Verteile totalCount auf boarBreakdown. Zähle bewusst nur grob in Groß (keiler/bache wenn eindeutig, sonst grossUnklar = starkes Stück unklar), Mittel (ueberlaeuferBache/ueberlaeuferKeiler wenn eindeutig, sonst kleinUnklar = mittleres/kleines Stück / ÜF unklar), Frischlinge (alle Frischlinge gesammelt in frischling – KEINE Größen-/Streifen-Aufteilung!) oder unbekannt (nur bloße Schemen). Summe muss totalCount entsprechen; bei Nicht-Schwarzwild alle Werte 0.",
+            "7. INFOBALKEN-, SCREENSHOT- & VIDEO-START-INFO-OCR (SEHR WICHTIG):",
+            "   - SCREENSHOT-SCHUTZ: Wenn ein Eintrag als SCREENSHOT markiert ist, IGNORIERE die Handy-Statusleiste oben (Handy-Uhrzeit, Akku, Netz) KOMPLETT und lies NUR den eingebrannten Wildkamera-Infobalken! Ist kein Wildkamera-Infobalken lesbar, ocrTimestamp leer ('') lassen.",
             "   - Manche Wildkameras zeigen im Video keinen dauerhaften Balken, sondern blenden NUR in der allerersten Sequenz (Standbild 1 am Videoanfang) Datum, Uhrzeit und ggf. Kamera-Kennung ein! Prüfe Standbild 1 daher besonders sorgfältig.",
-            "   - ACHTUNG DATUMSFORMAT: Deutsche Wildkameras drucken fast immer TT.MM.JJJJ (Tag.Monat.Jahr) oder JJJJ-MM-TT! Verwechsle NIEMALS Tag und Monat ins US-Format (z. B. ist '01.11.2026' der 1. November 2026 -> '2026-11-01', NICHT 11. Januar!). Nur wenn ausdrücklich MM/DD/YYYY mit AM/PM oder eine zweite Zahl > 12 gedruckt ist, gilt US-Format.",
+            "   - ACHTUNG DATUMSFORMAT: Deutsche Wildkameras drucken fast immer TT.MM.JJJJ (Tag.Monat.Jahr) oder JJJJ-MM-TT! Verwechsle NIEMALS Tag und Monat ins US-Format (z. B. ist '01.11.2026' der 1. November 2026 -> '2026-11-01', NICHT 11. Januar!). Nur wenn ausdrücklich AM/PM oder eine zweite Zahl > 12 gedruckt ist, gilt US-Format.",
             "   - Gib ocrTimestamp strikt als 'YYYY-MM-DD HH:MM:SS' aus (oder '' falls unlesbar), ocrTempC als Zahl/Text (z. B. '4°C' oder ''), und ocrCameraInfo falls auf dem Balken oder der Start-Tafel ein Kameraname/-modell steht (sonst '').",
             "8. bestFrameIndex: Bei Fotos 0; bei Videos der Index (0, 1 oder 2) des Standbilds, auf dem das Wild (und besonders Geweih/Gehörn/Waffen bei Trophäenträgern!) am deutlichsten zu sehen ist.",
             "9. notes: Kurze, präzise deutsche Beschreibung (max. 95 Zeichen)."
@@ -7466,13 +8140,19 @@
           const frameTag = frames.length > 1
             ? `VIDEO-STANDBILD ${fIdx + 1}/${frames.length} (${item.frameSecs?.[fIdx] ?? "?"}s)`
             : "FOTO";
-          const hasReliableTime = (item.timeSource === "EXIF" || item.timeSource === "FILENAME" || item.timeSource === "INFOBAR_OCR") && !item.timeSuspect;
+          const hasReliableTime = hasReliablePreTime(item);
+          const isShot = item.timeSource === "SCREENSHOT";
           const timeHint = hasReliableTime
             ? `Bekannte Zeit: ${formatTimestampDE(item.effectiveTs)}`
-            : `Zeit unbekannt (bitte exakt vom eingebrannten Infobalken ablesen; falls unlesbar, ocrTimestamp leer lassen!)`;
+            : (isShot
+              ? `SCREENSHOT (Handy-Statusleiste oben ignorieren! Wildkamera-Infobalken per OCR ablesen; falls unlesbar, ocrTimestamp leer lassen!)`
+              : `Zeit unbekannt (bitte exakt vom eingebrannten Infobalken ablesen; falls unlesbar, ocrTimestamp leer lassen!)`);
           const camHintPart = camHint ? ` | Kamera-Hinweis: ${camHint}` : "";
+          const serLabelPart = (packetMeta && Array.isArray(packetMeta.entrySeriesLabels) && packetMeta.entrySeriesLabels[idx])
+            ? ` | ${packetMeta.entrySeriesLabels[idx]}`
+            : "";
           parts.push({
-            text: `Eintrag #${idx} | ${frameTag} | Datei: ${item.fileName} | Balken: ${item.stripPosition || "auto"} | ${timeHint}${camHintPart}`
+            text: `Eintrag #${idx}${serLabelPart} | ${frameTag} | Datei: ${item.fileName} | Balken: ${item.stripPosition || "auto"} | ${timeHint}${camHintPart}`
           });
           parts.push({
             inline_data: {
@@ -7637,7 +8317,7 @@
         trophyStatus: "",
         coatColor: "",
         trophyConfidence: "",
-        boarBreakdown: { keiler: 0, bache: 0, ueberlaeuferBache: 0, ueberlaeuferKeiler: 0, frischling: 0, grossUnklar: 0, kleinUnklar: 0, unbekannt: 0 },
+        boarBreakdown: emptyBoarBreakdown(),
         bestFrameIndex: 0,
         ocrTimestamp: "",
         ocrTempC: "",
@@ -7665,15 +8345,21 @@
         const rawConf = String(safeEntry.trophyConfidence || "").trim().toUpperCase();
         safeEntry.trophyConfidence = ["SICHER", "TEILWEISE", "UNKLAR"].includes(rawConf) ? rawConf : "";
       }
-      safeEntry.ocrCameraInfo = String(safeEntry.ocrCameraInfo || "").trim();
+      safeEntry.ocrCameraInfo = String(safeEntry.ocrCameraInfo || item.preOcrCameraInfo || "").trim();
+      if (!safeEntry.ocrTempC && item.preOcrTempC) {
+        safeEntry.ocrTempC = String(item.preOcrTempC).trim();
+      }
+      // KI unterscheidet bewusst NICHT zwischen gestreiften/ungestreiften Frischlingen (FG immer 0 aus KI)
+      if (safeEntry.boarBreakdown && typeof safeEntry.boarBreakdown === "object") {
+        safeEntry.boarBreakdown = Object.assign(emptyBoarBreakdown(), safeEntry.boarBreakdown, { frischlingGestreift: 0 });
+      }
 
-      // Zeitstempel-Rangfolge anwenden (Infobalken-OCR prüfen, inkl. Schutz gegen Zukunfts-Datumsdreher)
+      // Zeitstempel-Rangfolge anwenden (Infobalken-OCR prüfen, inkl. Screenshot-Schutz & Zukunfts-Datumsdreher)
       let ocrTsRaw = parseOcrDateToMs(safeEntry.ocrTimestamp);
       let ocrApplied = false;
       if (ocrTsRaw) {
         const minTs = new Date(2020, 0, 1).getTime();
         const maxTs = Date.now() + 24 * 3600 * 1000;
-        // Falls OCR-Datum durch TT/MM-Dreher in der Zukunft liegt, prüfen ob Tausch ein gültiges Datum der letzten 12 Monate ergibt
         if (ocrTsRaw > maxTs) {
           const dFut = new Date(ocrTsRaw);
           const curD = dFut.getDate(), curM = dFut.getMonth() + 1;
@@ -7685,11 +8371,10 @@
           }
         }
         if (ocrTsRaw >= minTs && ocrTsRaw <= maxTs) {
-          // Falls vorab per Batteriewechsel-Retter auf FILE_MTIME verschoben wurde, diesen Alt-Versatz nicht doppelt auf die echte Infobalken-Zeit addieren
-          const appliedOffsetMs = (item.timeSource === "FILE_MTIME" && item.batchTimeFixed) ? 0 : (item.timeOffsetMs || 0);
+          const appliedOffsetMs = ((item.timeSource === "FILE_MTIME" || item.timeSource === "SCREENSHOT") && item.batchTimeFixed) ? 0 : (item.timeOffsetMs || 0);
           const ocrEffective = ocrTsRaw + appliedOffsetMs;
-          if (item.timeSuspect || item.timeSource === "FILE_MTIME") {
-            // Konvertierte MP4 oder verstellte Uhr -> Infobalken-OCR übernimmt!
+          if (item.timeSuspect || item.timeSource === "FILE_MTIME" || item.timeSource === "SCREENSHOT") {
+            // Screenshot, konvertierte MP4 oder verstellte Uhr -> Infobalken-OCR übernimmt!
             if (!item.fileRawTs) item.fileRawTs = item.rawTs;
             item.rawTs = ocrTsRaw;
             item.timeOffsetMs = appliedOffsetMs;
@@ -7709,12 +8394,14 @@
         }
       }
 
-      // Falls bei konvertierter MP4 / FILE_MTIME der Infobalken (z. B. wegen Nebel) nicht lesbar war -> klar als Gelb markieren!
-      if (!ocrApplied && item.timeSource === "FILE_MTIME" && !item.batchTimeFixed) {
+      // Falls bei Screenshot oder FILE_MTIME der Infobalken (z. B. wegen Nebel/Zuschnitt) nicht lesbar war -> klar als Gelb warnen!
+      if (!ocrApplied && (item.timeSource === "FILE_MTIME" || item.timeSource === "SCREENSHOT") && !item.batchTimeFixed) {
         item.timeSuspect = true;
-        item.timeWarnReason = item.kind === "VIDEO"
-          ? "Infobalken nicht lesbar (MP4-Dateizeit prüfen!)"
-          : "Aufnahmezeit nur aus Dateidatum (prüfen!)";
+        item.timeWarnReason = item.timeSource === "SCREENSHOT"
+          ? "Screenshot: Wildkamera-Infobalken nicht lesbar (Zeit prüfen!)"
+          : (item.kind === "VIDEO"
+            ? "Infobalken nicht lesbar (Video-Dateizeit prüfen!)"
+            : "Aufnahmezeit nur aus Dateidatum (prüfen!)");
       }
 
       item.status = "DONE";
@@ -7788,8 +8475,10 @@
             break;
           }
 
+          const allQueueSnapshot = await idbGetAll("queue").catch(() => []);
+          const allDoneSnapshot = allQueueSnapshot.filter(x => x.status === "DONE");
           const rawPending = sortPendingQueueItems(
-            (await idbGetAll("queue").catch(() => [])).filter(x => x.status === "PENDING")
+            allQueueSnapshot.filter(x => x.status === "PENDING")
           );
 
           // Defekte Einträge ohne Bilddaten vorab sauber aussortieren, damit Limit & Paketbau nie hängen bleiben
@@ -7842,22 +8531,81 @@
             break;
           }
 
-          const eligibleQueue = runLimit > 0 ? currentQueue.slice(0, leftInRun) : currentQueue;
-          const { packet, imageCount } = buildNextAiPacket(eligibleQueue, packSize);
-          if (packet.length === 0) {
+          // PHASE A (Vorab-OCR): Screenshots, konvertierte Videos & Zeit-Ausreißer erst datieren, dann sauber in 20-Min.-Serien einsortieren
+          const preOcrTargets = currentQueue.filter(needsPreOcrBeforeSeries);
+          let preOcrErrToHandle = null;
+          if (preOcrTargets.length > 0) {
+            const ocrPacket = preOcrTargets.slice(0, 6);
+            updateTachoUI(
+              "Zeit-OCR…",
+              "pill-yellow",
+              `Vorab-OCR: Datierung für ${ocrPacket.length} von ${preOcrTargets.length} Datei(en) ohne verlässliche Vorab-Zeit (${modelName})…`
+            );
+            __aiAbortController = new AbortController();
+            try {
+              const ocrRes = await callGeminiPreOcrPacket(ocrPacket, modelName, apiKey, __aiAbortController.signal);
+              consecutiveRpmRetries = 0;
+              consecutiveServerRetries = 0;
+              consecutiveTransientRetries = 0;
+
+              const ocrByIdx = new Map();
+              ocrRes.forEach((r, i) => {
+                const idx = (typeof r.entryIndex === "number" && r.entryIndex >= 0 && r.entryIndex < ocrPacket.length) ? r.entryIndex : i;
+                if (!ocrByIdx.has(idx)) ocrByIdx.set(idx, r);
+              });
+              let ocrHits = 0;
+              for (let i = 0; i < ocrPacket.length; i++) {
+                const updatedOcr = applyPreOcrResultToItem(ocrPacket[i], ocrByIdx.get(i) || null);
+                if (updatedOcr.timeSource === "INFOBAR_OCR") ocrHits++;
+                await idbPut("queue", updatedOcr);
+              }
+
+              curQuota.requestsToday = (curQuota.requestsToday || 0) + 1;
+              curQuota.imagesToday = (curQuota.imagesToday || 0) + ocrPacket.length;
+              await saveQuotaState(curQuota);
+              await renderQueueOverview();
+
+              if (__aiWorkerState !== "RUNNING") break;
+              __aiWorkerState = "COOLDOWN";
+              const ocrLeft = preOcrTargets.length - ocrPacket.length;
+              const ocrNextTxt = ocrLeft > 0
+                ? `Vorab-OCR (${ocrHits}/${ocrPacket.length} datiert) · Nächstes OCR-Paket (${ocrLeft} offen) in`
+                : `Vorab-OCR fertig (${ocrHits}/${ocrPacket.length} datiert) · Starte 20-Min.-Serien in`;
+              const okOcrCont = await runCountdownSeconds(paceSec, ocrNextTxt);
+              if (!okOcrCont) break;
+              __aiWorkerState = "RUNNING";
+              continue;
+            } catch (ocrErr) {
+              preOcrErrToHandle = ocrErr;
+            }
+          }
+
+          // PHASE B (20-Min.-Serien-Auswertung mit verknüpften Paketen & DB-Fortsetzung)
+          const packetMeta = preOcrErrToHandle ? null : buildNextAiPacket(currentQueue, packSize, allDoneSnapshot);
+          const packet = (!preOcrErrToHandle && packetMeta)
+            ? ((runLimit > 0 && packetMeta.packet.length > leftInRun) ? packetMeta.packet.slice(0, leftInRun) : packetMeta.packet)
+            : [];
+          const imageCount = packet.reduce((s, it) => s + ((Array.isArray(it.aiBlobs) && it.aiBlobs.length > 0) ? it.aiBlobs.length : 0), 0);
+          if (!preOcrErrToHandle && packet.length === 0) {
             break;
           }
 
-          const namesPreview = packet.map(p => p.fileName).slice(0, 2).join(", ") + (packet.length > 2 ? ` (+${packet.length - 2})` : "");
-          updateTachoUI(
-            "Analysiert…",
-            "pill-green",
-            `Sende Paket (${packet.length} Einträge / ${imageCount} Bilder) an ${modelName}: ${namesPreview}`
-          );
+          if (!preOcrErrToHandle) {
+            const namesPreview = packet.map(p => p.fileName).slice(0, 2).join(", ") + (packet.length > 2 ? ` (+${packet.length - 2})` : "");
+            const labelPrefix = packetMeta.seriesLabel ? `${packetMeta.seriesLabel} ` : "Paket ";
+            updateTachoUI(
+              "Analysiert…",
+              "pill-green",
+              `Sende ${labelPrefix}(${packet.length} Einträge / ${imageCount} Bilder) an ${modelName}: ${namesPreview}`
+            );
+          }
 
           __aiAbortController = new AbortController();
           try {
-            const results = await callGeminiForPacket(packet, modelName, apiKey, __aiAbortController.signal);
+            if (preOcrErrToHandle) {
+              throw preOcrErrToHandle;
+            }
+            const results = await callGeminiForPacket(packet, modelName, apiKey, __aiAbortController.signal, packetMeta);
             consecutiveRpmRetries = 0;
             consecutiveServerRetries = 0;
             consecutiveTransientRetries = 0;
@@ -8108,7 +8856,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       const imgCnt = pending.filter(x => x.kind === "IMAGE").length;
       const vidCnt = pending.filter(x => x.kind === "VIDEO").length;
       const packSize = getPackSizePref();
-      const estPacks = estimatePendingPackets(pending, packSize);
+      const estPacks = estimatePendingPackets(pending, packSize, done);
 
       const pill = document.getElementById("queue-total-pill");
       if (pill) pill.textContent = `${pending.length} offen`;
@@ -8227,7 +8975,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
     }
 
     // =========================================================================
-    // 8B. 15-MINUTEN-BESUCHSLOGIK, AMPEL-PRÜFANSICHT, LUPE & KORREKTUR (ETAPPE 4)
+    // 8B. 20-MINUTEN-BESUCHSLOGIK, AMPEL-PRÜFANSICHT, LUPE & KORREKTUR (v0.8.0)
     // =========================================================================
     const VISIT_GAP_STORAGE = "ul_visit_gap_min_v1";
     let __pruefenFilter = "YELLOW"; // YELLOW | GREEN | CONFIRMED | TRASH
@@ -8300,8 +9048,8 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
     }
 
     function getVisitGapMinutes() {
-      const v = Number(safeGetItem(VISIT_GAP_STORAGE, "15"));
-      return [10, 15, 20, 30].includes(v) ? v : 15;
+      const v = Number(safeGetItem(VISIT_GAP_STORAGE, "20"));
+      return [10, 15, 20, 30].includes(v) ? v : 20;
     }
 
     function syncVisitGapSelectors() {
@@ -8313,7 +9061,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
     }
 
     async function onVisitGapChange(val) {
-      const mins = Number(val) || 15;
+      const mins = Number(val) || 20;
       safeSetItem(VISIT_GAP_STORAGE, String(mins));
       syncVisitGapSelectors();
       await syncVisitsFromQueue(true, false);
@@ -8344,6 +9092,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         bache: 0,
         ueberlaeuferBache: 0,
         ueberlaeuferKeiler: 0,
+        frischlingGestreift: 0,
         frischling: 0,
         grossUnklar: 0,
         kleinUnklar: 0,
@@ -8355,23 +9104,24 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       if (!b) return 0;
       return (Number(b.keiler) || 0) + (Number(b.bache) || 0) +
         (Number(b.ueberlaeuferBache) || 0) + (Number(b.ueberlaeuferKeiler) || 0) +
-        (Number(b.frischling) || 0) + (Number(b.grossUnklar) || 0) +
-        (Number(b.kleinUnklar) || 0) + (Number(b.unbekannt) || 0);
+        (Number(b.frischlingGestreift) || 0) + (Number(b.frischling) || 0) +
+        (Number(b.grossUnklar) || 0) + (Number(b.kleinUnklar) || 0) +
+        (Number(b.unbekannt) || 0);
     }
 
-    // Klassen-Maximum über mehrere Aufnahmen/Besuche ohne Doppelzählung von Unklar-Klassen (GROSS/KLEIN/UNBEK)
+    // v0.8.0: Serien-Zusammenfassung ohne Verschlucken & ohne Doppelzählung:
+    // - Groß (K + B + GROSS) & Frischlinge (FG + F) getrennt als Maximum über die Serie bilden
+    // - Groß vs. Mittel (ÜB + ÜK + KLEIN) gegen das Einzelbild-Maximum (Groß+Mittel) plausibilisieren
     function mergeBoarBreakdownsMax(entries) {
-      const exactMax = {
-        keiler: 0,
-        bache: 0,
-        ueberlaeuferBache: 0,
-        ueberlaeuferKeiler: 0,
-        frischling: 0
-      };
-      let maxGross = 0;
-      let maxKlein = 0;
-      let maxUnbek = 0;
+      let maxK = 0, maxB = 0, maxUB = 0, maxUK = 0;
+      let maxFG = 0, maxF = 0;
+      let maxAdult = 0;       // max(K + B + GROSS) in einem Einzelbild
+      let maxMid = 0;         // max(ÜB + ÜK + KLEIN) in einem Einzelbild
+      let maxNonPiglet = 0;   // max(Groß + Mittel) in einem Einzelbild
+      let maxPiglet = 0;      // max(FG + F) in einem Einzelbild
       let peakSingleCount = 0;
+      let adultFrames = 0;
+      let midFrames = 0;
 
       for (const e of (entries || [])) {
         if (!e) continue;
@@ -8380,48 +9130,189 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         const ba = Math.max(0, Number(b.bache) || 0);
         const ub = Math.max(0, Number(b.ueberlaeuferBache) || 0);
         const uk = Math.max(0, Number(b.ueberlaeuferKeiler) || 0);
+        const fg = Math.max(0, Number(b.frischlingGestreift) || 0);
         const f = Math.max(0, Number(b.frischling) || 0);
         const gr = Math.max(0, Number(b.grossUnklar) || 0);
         const kl = Math.max(0, Number(b.kleinUnklar) || 0);
         const un = Math.max(0, Number(b.unbekannt) || 0);
 
-        if (k > exactMax.keiler) exactMax.keiler = k;
-        if (ba > exactMax.bache) exactMax.bache = ba;
-        if (ub > exactMax.ueberlaeuferBache) exactMax.ueberlaeuferBache = ub;
-        if (uk > exactMax.ueberlaeuferKeiler) exactMax.ueberlaeuferKeiler = uk;
-        if (f > exactMax.frischling) exactMax.frischling = f;
-        if (gr > maxGross) maxGross = gr;
-        if (kl > maxKlein) maxKlein = kl;
-        if (un > maxUnbek) maxUnbek = un;
+        if (k > maxK) maxK = k;
+        if (ba > maxB) maxB = ba;
+        if (ub > maxUB) maxUB = ub;
+        if (uk > maxUK) maxUK = uk;
+        if (fg > maxFG) maxFG = fg;
+        if (f > maxF) maxF = f;
 
-        const bSum = k + ba + ub + uk + f + gr + kl + un;
+        const adultFrame = k + ba + gr;
+        const midFrame = ub + uk + kl;
+        const nonPigletFrame = adultFrame + midFrame;
+        const pigletFrame = fg + f;
+
+        if (adultFrame > 0) adultFrames++;
+        if (midFrame > 0) midFrames++;
+        if (adultFrame > maxAdult) maxAdult = adultFrame;
+        if (midFrame > maxMid) maxMid = midFrame;
+        if (nonPigletFrame > maxNonPiglet) maxNonPiglet = nonPigletFrame;
+        if (pigletFrame > maxPiglet) maxPiglet = pigletFrame;
+
+        const bSum = nonPigletFrame + pigletFrame + un;
         const singleCnt = Math.max(0, Number(e.totalCount ?? e.maxCount ?? 0) || 0, bSum);
         if (singleCnt > peakSingleCount) peakSingleCount = singleCnt;
       }
 
-      const exactSum = exactMax.keiler + exactMax.bache + exactMax.ueberlaeuferBache + exactMax.ueberlaeuferKeiler + exactMax.frischling;
-      const result = Object.assign(emptyBoarBreakdown(), exactMax);
+      const result = emptyBoarBreakdown();
 
-      // Unklar-Klassen nur auffüllen, wenn in einer Aufnahme wirklich MEHR Sauen zu sehen waren als die Summe der klaren Klassen
-      let missing = Math.max(0, peakSingleCount - exactSum);
-      if (missing > 0 && maxGross > 0) {
-        const take = Math.min(missing, maxGross);
-        result.grossUnklar = take;
-        missing -= take;
+      // 1. Frischlings-Block (FG + F) getrennt als Maximum über die Serie
+      const pigletTotal = Math.max(maxPiglet, maxFG);
+      result.frischlingGestreift = maxFG;
+      result.frischling = Math.max(0, pigletTotal - maxFG);
+
+      // 2. Groß vs. Mittel gegen maxNonPiglet plausibilisieren (verhindert Doppelzählung einzelner Überläufer)
+      let rem = maxNonPiglet;
+
+      // 2a. Klare Klassen zuerst vergeben (innerhalb maxAdult / maxMid & maxNonPiglet)
+      const capAdultExact = Math.min(rem, maxAdult);
+      result.keiler = Math.min(maxK, capAdultExact);
+      result.bache = Math.min(maxB, Math.max(0, capAdultExact - result.keiler));
+      const takenAdult = result.keiler + result.bache;
+      rem = Math.max(0, rem - takenAdult);
+
+      const capMidExact = Math.min(rem, maxMid);
+      result.ueberlaeuferBache = Math.min(maxUB, capMidExact);
+      result.ueberlaeuferKeiler = Math.min(maxUK, Math.max(0, capMidExact - result.ueberlaeuferBache));
+      const takenMid = result.ueberlaeuferBache + result.ueberlaeuferKeiler;
+      rem = Math.max(0, rem - takenMid);
+
+      // 2b. Unklare Groß- und Mittel-Plätze bis maxNonPiglet auffüllen
+      const needGross = Math.max(0, maxAdult - takenAdult);
+      const needKlein = Math.max(0, maxMid - takenMid);
+      if (rem > 0) {
+        if ((needGross + needKlein) <= rem) {
+          result.grossUnklar = needGross;
+          result.kleinUnklar = needKlein;
+        } else if (adultFrames > midFrames) {
+          result.grossUnklar = Math.min(rem, needGross);
+          result.kleinUnklar = Math.min(Math.max(0, rem - result.grossUnklar), needKlein);
+        } else {
+          result.kleinUnklar = Math.min(rem, needKlein);
+          result.grossUnklar = Math.min(Math.max(0, rem - result.kleinUnklar), needGross);
+        }
       }
-      if (missing > 0 && maxKlein > 0) {
-        const take = Math.min(missing, maxKlein);
-        result.kleinUnklar = take;
-        missing -= take;
-      }
-      if (missing > 0) {
-        result.unbekannt = missing;
+
+      // 3. Schemen (UNBEK) nur ergänzen, wenn ein Einzelbild mehr Sauen zeigte als (Groß+Mittel + Frischlinge)
+      const knownSum = sumBoarBreakdown(result);
+      if (peakSingleCount > knownSum) {
+        result.unbekannt = peakSingleCount - knownSum;
       }
 
       return {
         boarBreakdown: result,
         maxCount: sumBoarBreakdown(result)
       };
+    }
+
+    // v0.8.0: Lokale, regelbasierte Rotten-Lenkung gegen sm_rotten_v1 (0 Extra-KI-Kosten)
+    function parseRottenProfileStructure(r) {
+      if (!r || typeof r !== "object") return null;
+      const name = String(r.name || r.titel || "").trim();
+      if (!name) return null;
+
+      const c = (r.counts && typeof r.counts === "object") ? r.counts : r;
+      let K = Math.max(0, Number(c.K ?? c.keiler ?? 0) || 0);
+      let B = Math.max(0, Number(c.B ?? c.bache ?? c.bachen ?? 0) || 0);
+      let UEB = Math.max(0, Number(c.UEB ?? c.ueb ?? c.ueberlaeuferBache ?? 0) || 0);
+      let UEK = Math.max(0, Number(c.UEK ?? c.uek ?? c.ueberlaeuferKeiler ?? 0) || 0);
+      let F = Math.max(0, Number(c.F ?? c.frischling ?? c.frischlinge ?? 0) || 0) + Math.max(0, Number(c.FG ?? c.frischlingGestreift ?? 0) || 0);
+      let GROSS = Math.max(0, Number(c.GROSS ?? c.gross ?? c.grossUnklar ?? 0) || 0);
+      let KLEIN = Math.max(0, Number(c.KLEIN ?? c.klein ?? c.kleinUnklar ?? c.ueberlaeufer ?? c.UE ?? 0) || 0);
+
+      let sum = K + B + UEB + UEK + F + GROSS + KLEIN;
+      if (sum === 0) {
+        // Text-Fallback (z. B. "1B, 2ÜB, 6F" oder "2 Bachen + 7 Frischlinge")
+        const rawTxt = [r.structure, r.struktur, r.zusammensetzung, r.bestand, r.beschreibung, r.note, name]
+          .filter(Boolean).join(" ");
+        const addMatches = (rx, setter) => {
+          let m;
+          while ((m = rx.exec(rawTxt)) !== null) {
+            const n = Number(m[1] || 0);
+            if (n > 0 && n < 50) setter(n);
+          }
+        };
+        addMatches(/(\d+)\s*(?:x\s*)?(?:ü-?bache(?:n)?|üb|ueb)(?![a-zäöüß])/gi, n => { UEB += n; });
+        addMatches(/(\d+)\s*(?:x\s*)?(?:ü-?keiler|ük|uek)(?![a-zäöüß])/gi, n => { UEK += n; });
+        addMatches(/(\d+)\s*(?:x\s*)?(?:überläufer(?:frischling(?:e)?)?|üf|ü|klein)(?![a-zäöüß])/gi, n => { KLEIN += n; });
+        addMatches(/(\d+)\s*(?:x\s*)?(?:frischling(?:e)?|fg|f)(?![a-zäöüß])/gi, n => { F += n; });
+        addMatches(/(\d+)\s*(?:x\s*)?(?:bache(?:n)?|b)(?![a-zäöüß])/gi, n => { B += n; });
+        addMatches(/(\d+)\s*(?:x\s*)?(?:keiler|k)(?![a-zäöüß])/gi, n => { K += n; });
+        addMatches(/(\d+)\s*(?:x\s*)?(?:gross|groß(?:e)?)(?![a-zäöüß])/gi, n => { GROSS += n; });
+        sum = K + B + UEB + UEK + F + GROSS + KLEIN;
+      }
+
+      const coreLarge = B + UEB + UEK + GROSS + KLEIN; // ohne Keiler (K flexibel/ignoriert)
+      const piglets = F;
+      return { name, K, B, UEB, UEK, F: piglets, GROSS, KLEIN, coreLarge, piglets, coreTotal: coreLarge + piglets };
+    }
+
+    function matchRottenProfileAuto(boarBreakdown) {
+      if (!boarBreakdown || typeof boarBreakdown !== "object") return null;
+      const totalAll = sumBoarBreakdown(boarBreakdown);
+      // Einzelstücke niemals einer Rotte zuordnen
+      if (totalAll <= 1) return null;
+
+      const obsB = Math.max(0, Number(boarBreakdown.bache) || 0);
+      const obsUB = Math.max(0, Number(boarBreakdown.ueberlaeuferBache) || 0);
+      const obsUK = Math.max(0, Number(boarBreakdown.ueberlaeuferKeiler) || 0);
+      const obsGR = Math.max(0, Number(boarBreakdown.grossUnklar) || 0);
+      const obsKL = Math.max(0, Number(boarBreakdown.kleinUnklar) || 0);
+      const obsPiglets = Math.max(0, Number(boarBreakdown.frischlingGestreift) || 0) + Math.max(0, Number(boarBreakdown.frischling) || 0);
+      const obsUnbek = Math.max(0, Number(boarBreakdown.unbekannt) || 0);
+
+      // Keiler (K) wird flexibel/ignoriert; falls ohne K nur <= 1 Stück bleibt, ebenfalls nicht zuordnen
+      const obsLargeRaw = obsB + obsUB + obsUK + obsGR + obsKL;
+      if ((obsLargeRaw + obsPiglets + obsUnbek) <= 1) return null;
+      if (obsLargeRaw === 0 && obsPiglets === 0) return null;
+
+      const rawRotten = safeGetJSON("sm_rotten_v1", []);
+      if (!Array.isArray(rawRotten) || rawRotten.length === 0) return null;
+
+      const matches = [];
+      for (const raw of rawRotten) {
+        const prof = parseRottenProfileStructure(raw);
+        if (!prof || prof.coreTotal <= 1) continue;
+
+        // Einzelner mitlaufender ÜK flexibel, wenn im Steckbrief kein ÜK geführt ist
+        const obsLarge = (prof.UEK === 0 && obsUK === 1 && (obsLargeRaw - 1 + obsPiglets) >= 2)
+          ? (obsLargeRaw - 1)
+          : obsLargeRaw;
+
+        // Frischlinge prüfen (Verdeckungs-Toleranz nach unten: −1, ab 5 Frischlingen bis −2)
+        if (prof.piglets === 0) {
+          if (obsPiglets > 0) continue;
+        } else {
+          const pigletTol = prof.piglets >= 5 ? 2 : 1;
+          const minPiglets = prof.piglets >= 2 ? Math.max(1, prof.piglets - pigletTol) : 0;
+          if (obsPiglets > prof.piglets || obsPiglets < minPiglets) continue;
+        }
+
+        // Große/mittlere Stücke (ohne K) prüfen (Verdeckungs-Toleranz nach unten: −1, ab 5 bis −2)
+        const largeTol = prof.coreLarge >= 5 ? 2 : (prof.coreLarge >= 1 ? 1 : 0);
+        const minLarge = Math.max(0, prof.coreLarge - largeTol);
+        if (obsLarge > prof.coreLarge || obsLarge < minLarge) continue;
+
+        // Gesamtzahl inkl. eventueller UNBEK-Schemen darf Steckbrief-Größe nicht sprengen
+        const obsNoK = obsLarge + obsPiglets + obsUnbek;
+        if (obsNoK > prof.coreTotal) continue;
+        const maxTotalMissing = (prof.piglets >= 5 ? 2 : (prof.piglets >= 1 ? 1 : 0)) + (prof.coreLarge >= 1 ? 1 : 0);
+        if (obsNoK < Math.max(2, prof.coreTotal - Math.min(3, maxTotalMissing))) continue;
+
+        matches.push(prof);
+      }
+
+      // Nur bei genau EINEM eindeutigen Treffer automatisch vorwählen; bei Gleichstand/Verwechslungsgefahr leer lassen
+      if (matches.length === 1) {
+        return { name: matches[0].name, auto: true };
+      }
+      return null;
     }
 
     function getLocationStreamKey(obj) {
@@ -8438,6 +9329,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       if (b.bache) p.push(`B:${b.bache}`);
       if (b.ueberlaeuferBache) p.push(`ÜB:${b.ueberlaeuferBache}`);
       if (b.ueberlaeuferKeiler) p.push(`ÜK:${b.ueberlaeuferKeiler}`);
+      if (b.frischlingGestreift) p.push(`FG:${b.frischlingGestreift}`);
       if (b.frischling) p.push(`F:${b.frischling}`);
       if (b.grossUnklar) p.push(`GROSS:${b.grossUnklar}`);
       if (b.kleinUnklar) p.push(`KLEIN:${b.kleinUnklar}`);
@@ -8565,7 +9457,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         .filter(t => t.name);
     }
 
-    // Wildart-Gruppe für 15-Min.-Besuchsbündelung (jede Wildart eigene Sparte; Haustiere nach Hund/Katze getrennt)
+    // Wildart-Gruppe für 20-Min.-Besuchsbündelung (jede Wildart eigene Sparte; Haustiere nach Hund/Katze getrennt)
     function getSpeciesGroupKey(category, speciesDetail) {
       const normCat = normalizeSpeciesCategory(category, speciesDetail);
       if (normCat !== "HAUSTIER") {
@@ -8615,8 +9507,8 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
           }, trophyItems[0])
         : null;
 
-      // Deutlichstes Einzelbild ermitteln (bevorzugt deutlichstes Trophäen-Bild -> höchste Stückzahl -> Sicherheit -> Helligkeit)
-      const bestItem = bestTrophyItem || clusterItems.reduce((best, cur) => {
+      // Bild mit höchster Stückzahl ermitteln (für 3-Bilder-Streifen auf der Besuchskarte)
+      const peakItem = clusterItems.reduce((best, cur) => {
         const bCnt = Number(best.aiResult?.totalCount || 0);
         const cCnt = Number(cur.aiResult?.totalCount || 0);
         if (cCnt !== bCnt) return cCnt > bCnt ? cur : best;
@@ -8625,6 +9517,9 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         if (cConf !== bConf) return cConf > bConf ? cur : best;
         return (cur.avgBrightness || 0) > (best.avgBrightness || 0) ? cur : best;
       }, clusterItems[0]);
+
+      // Deutlichstes Einzelbild ermitteln (bevorzugt deutlichstes Trophäen-Bild -> sonst peakItem)
+      const bestItem = bestTrophyItem || peakItem;
 
       const bestRes = bestItem.aiResult || {};
       const isTrophy = Boolean(bestTrophyItem);
@@ -8676,14 +9571,12 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
           reviewState = "TRASHED";
         }
       } else {
+        // v0.8.0: Gelb entschärft – MITTEL oder einzelne unsichere Bilder in klaren Serien erzeugen KEIN Gelb mehr
         if (cat === "UNKLAR") yellowReasons.push("Art unklar");
         if (cat === "WOLF") yellowReasons.push("Wolf-Meldung prüfen");
         if (cat === "SCHAKAL") yellowReasons.push("Goldschakal-Verdacht prüfen");
         if (cat === "WILDKATZE") yellowReasons.push("Wildkatzen-Verdacht prüfen");
         if (cat === "BESONDERES") yellowReasons.push("Besondere Art prüfen");
-        if (clusterItems.some(it => it.aiResult?.isUncertain)) yellowReasons.push("KI unsicher");
-        if (bestRes.confidence === "NIEDRIG") yellowReasons.push("Niedrige Sicherheit");
-        else if (bestRes.confidence === "MITTEL") yellowReasons.push("Mittlere KI-Sicherheit prüfen");
         if (isTrophy && trophyConfidence === "UNKLAR") yellowReasons.push("Trophäe unscharf/unklar");
         if (clusterItems.some(it => it.timeSuspect)) {
           const r = clusterItems.find(it => it.timeSuspect)?.timeWarnReason || "Zeitstempel prüfen";
@@ -8714,7 +9607,10 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         durationMin,
         maxCount,
         boarBreakdown,
-        rottenTag: "",
+        ...(() => {
+          const autoR = (cat === "SCHWARZWILD") ? matchRottenProfileAuto(boarBreakdown) : null;
+          return { rottenTag: autoR ? autoR.name : "", rottenAuto: Boolean(autoR) };
+        })(),
         isTrophy,
         trophyType,
         trophyClass,
@@ -8744,9 +9640,11 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         reviewState,
         manualEdited: false,
         bridgedEmptyCount: 0,
+        bridgedUnclearCount: 0,
         itemIds: clusterItems.map(i => i.id),
         fileNames: clusterItems.map(i => i.fileName),
         bestItemId: bestItem.id,
+        peakItemId: peakItem.id,
         bestFrameIndex: Number(bestRes.bestFrameIndex || 0),
         thumbBlob: bestItem.thumbBlob || null,
         ocrTempC: ocrTempItem ? ocrTempItem.aiResult.ocrTempC : "",
@@ -8824,7 +9722,10 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       const reviewState = allConfirmed ? "CONFIRMED" : "OPEN";
       const ampel = reviewState === "CONFIRMED" ? "GREEN" : (anyYellow ? "YELLOW" : "GREEN");
 
-      const firstRotten = sorted.find(v => v.rottenTag)?.rottenTag || "";
+      const manualRottenV = sorted.find(v => v.rottenTag && !v.rottenAuto);
+      const autoCombinedRotten = (!manualRottenV && base.category === "SCHWARZWILD") ? matchRottenProfileAuto(boarBreakdown) : null;
+      const firstRotten = manualRottenV ? manualRottenV.rottenTag : (autoCombinedRotten ? autoCombinedRotten.name : "");
+      const combinedRottenAuto = Boolean(!manualRottenV && autoCombinedRotten);
       const firstMapped = sorted.find(v => v.mappedKanzel)?.mappedKanzel || "";
       const firstTemp = sorted.find(v => v.ocrTempC)?.ocrTempC || "";
       const firstCamInfo = sorted.find(v => v.ocrCameraInfo)?.ocrCameraInfo || "";
@@ -8883,6 +9784,11 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         if (n && !notesList.includes(n)) notesList.push(n);
       });
       const bridgedEmptyCount = sorted.reduce((s, v) => s + (Number(v.bridgedEmptyCount) || 0), 0);
+      const bridgedUnclearCount = sorted.reduce((s, v) => s + (Number(v.bridgedUnclearCount) || 0), 0);
+      const peakV = sorted.reduce((best, cur) =>
+        ((Number(cur.maxCount) || 0) > (Number(best.maxCount) || 0) ? cur : best),
+        bestV
+      );
 
       // Bevorzuge eine bestehende CONFIRMED-ID, sonst erste ID
       const anchor = sorted.find(v => v.reviewState === "CONFIRMED") || base;
@@ -8900,6 +9806,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         maxCount,
         boarBreakdown,
         rottenTag: firstRotten,
+        rottenAuto: combinedRottenAuto,
         isTrophy,
         trophyType,
         trophyClass,
@@ -8934,9 +9841,11 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         reviewState,
         manualEdited: sorted.some(v => v.manualEdited),
         bridgedEmptyCount,
+        bridgedUnclearCount,
         itemIds: allIds,
         fileNames: mergedFileNames,
         bestItemId: bestV.bestItemId || anchor.bestItemId,
+        peakItemId: peakV.peakItemId || peakV.bestItemId || bestV.bestItemId || anchor.bestItemId,
         bestFrameIndex: Number(bestV.bestFrameIndex || 0),
         thumbBlob: bestV.thumbBlob || anchor.thumbBlob || null,
         ocrTempC: firstTemp,
@@ -9083,13 +9992,23 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
 
       // Nur ungeschützte DONE-Items neu bündeln
       const freeItems = doneItems.filter(it => !protectedItemIds.has(it.id));
-      const freeWildlife = freeItems.filter(it => (it.aiResult?.category || "UNKLAR") !== "LEERBILD");
-      const freeEmpty = freeItems.filter(it => (it.aiResult?.category || "UNKLAR") === "LEERBILD");
+      const freeClearWildlife = freeItems.filter(it => {
+        const c = normalizeSpeciesCategory(it.aiResult?.category || "UNKLAR", it.aiResult?.speciesDetail, it.aiResult?.notes);
+        return c !== "LEERBILD" && c !== "UNKLAR";
+      });
+      const freeUnclear = freeItems.filter(it => {
+        const c = normalizeSpeciesCategory(it.aiResult?.category || "UNKLAR", it.aiResult?.speciesDetail, it.aiResult?.notes);
+        return c === "UNKLAR";
+      });
+      const freeEmpty = freeItems.filter(it => {
+        const c = normalizeSpeciesCategory(it.aiResult?.category || "UNKLAR", it.aiResult?.speciesDetail, it.aiResult?.notes);
+        return c === "LEERBILD";
+      });
 
-      // 1. Erst alle Nicht-Leerbild-Einträge nach (Standort + Wildart-Gruppe) bündeln
+      // 1. Erst alle klaren Wild-Einträge nach (Standort + Wildart-Gruppe) bündeln
       const streams = new Map();
-      for (const it of freeWildlife) {
-        const cat = it.aiResult?.category || "UNKLAR";
+      for (const it of freeClearWildlife) {
+        const cat = normalizeSpeciesCategory(it.aiResult?.category || "UNKLAR", it.aiResult?.speciesDetail, it.aiResult?.notes);
         const spKey = getSpeciesGroupKey(cat, it.aiResult?.speciesDetail);
         const locKey = getLocationStreamKey(it);
         const streamKey = `${locKey}||${spKey}`;
@@ -9151,6 +10070,94 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         }
         if (cluster.length > 0) {
           await commitCluster(cluster);
+        }
+      }
+
+      // 1b. UNKLAR-Brücke (v0.8.0): Einzelne UNKLAR-Schnappschüsse innerhalb oder direkt neben (±20 Min., gleicher Standort)
+      // einem klaren Wild-Besuch automatisch als Begleitbild aufsaugen (keine eigene gelbe Karte, Bild bleibt in der Lupe)
+      const unclearBridgeMs = Math.max(20 * 60000, gapMs);
+      const remainingUnclear = [];
+      for (const u of freeUnclear) {
+        const uTs = u.effectiveTs || 0;
+        const uLoc = getLocationStreamKey(u);
+        const canBridge = !u.timeSuspect && uTs > 0;
+        let host = null;
+        if (canBridge) {
+          const hostCandidates = activeVisits.filter(v =>
+            v.reviewState !== "SENT" &&
+            v.reviewState !== "TRASHED" &&
+            v.category !== "UNKLAR" &&
+            v.category !== "LEERBILD" &&
+            getLocationStreamKey(v) === uLoc &&
+            uTs >= (v.startTs || 0) - unclearBridgeMs &&
+            uTs <= (v.endTs || v.startTs || 0) + unclearBridgeMs
+          );
+          if (hostCandidates.length > 0) {
+            const distToVisit = (v) => {
+              const s = v.startTs || 0;
+              const e = Math.max(s, v.endTs || s);
+              if (uTs >= s && uTs <= e) return 0;
+              return uTs < s ? (s - uTs) : (uTs - e);
+            };
+            hostCandidates.sort((a, b) => {
+              const da = distToVisit(a);
+              const db = distToVisit(b);
+              if (da !== db) return da - db;
+              if ((a.category === "SCHWARZWILD") !== (b.category === "SCHWARZWILD")) {
+                return a.category === "SCHWARZWILD" ? -1 : 1;
+              }
+              return (b.itemIds?.length || 0) - (a.itemIds?.length || 0);
+            });
+            host = hostCandidates[0];
+          }
+        }
+        if (host) {
+          const ids = Array.isArray(host.itemIds) ? [...host.itemIds] : [];
+          if (!ids.includes(u.id)) {
+            ids.push(u.id);
+            ids.sort((a, b) => ((queueById.get(a)?.effectiveTs || 0) - (queueById.get(b)?.effectiveTs || 0)));
+            host.itemIds = ids;
+            host.fileNames = ids.map(id => queueById.get(id)?.fileName).filter(Boolean);
+            host.bridgedUnclearCount = (Number(host.bridgedUnclearCount) || 0) + 1;
+            host.updatedAt = Date.now();
+            await idbPut("visits", host);
+          }
+        } else {
+          remainingUnclear.push(u);
+        }
+      }
+
+      // Alleinstehende UNKLAR-Aufnahmen ohne benachbarten klaren Wild-Besuch normal als gelbe Karte(n) bündeln
+      if (remainingUnclear.length > 0) {
+        const unclearStreams = new Map();
+        for (const u of remainingUnclear) {
+          const locKey = getLocationStreamKey(u);
+          if (!unclearStreams.has(locKey)) unclearStreams.set(locKey, []);
+          unclearStreams.get(locKey).push(u);
+        }
+        for (const items of unclearStreams.values()) {
+          items.sort((a, b) => (a.effectiveTs || 0) - (b.effectiveTs || 0));
+          let cluster = [];
+          for (const it of items) {
+            if (cluster.length === 0) {
+              cluster.push(it);
+              continue;
+            }
+            const prev = cluster[cluster.length - 1];
+            if ((it.effectiveTs || 0) - (prev.effectiveTs || 0) <= gapMs) {
+              cluster.push(it);
+            } else {
+              const uv = buildVisitObjectFromCluster(cluster, "UNKLAR");
+              await idbPut("visits", uv);
+              activeVisits.push(uv);
+              cluster = [it];
+            }
+          }
+          if (cluster.length > 0) {
+            const uv = buildVisitObjectFromCluster(cluster, "UNKLAR");
+            await idbPut("visits", uv);
+            activeVisits.push(uv);
+          }
         }
       }
 
@@ -9342,13 +10349,108 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         return;
       }
 
-      const buildVisitCardHtml = (v) => {
-        let thumbUrl = "";
-        if (v.thumbBlob) {
-          thumbUrl = URL.createObjectURL(v.thumbBlob);
-          __visitThumbUrls.push(thumbUrl);
-        }
+      // Papierkorb (v0.8.0): Schlichte 2-Spalten-Bildkachel-Vorschau für schnellen Rand-/Frischlings-Blick
+      if (__pruefenFilter === "TRASH") {
+        listEl.innerHTML = `
+          <div class="trash-tile-grid">
+            ${activeList.map(v => {
+              let tUrl = "";
+              if (v.thumbBlob) {
+                tUrl = URL.createObjectURL(v.thumbBlob);
+                __visitThumbUrls.push(tUrl);
+              }
+              const cnt = (v.itemIds || []).length;
+              const timeShort = formatTimeHHMM(v.startTs);
+              const catShort = v.category === "LEERBILD" ? "Leerbild" : (v.speciesDetail || getCategoryLabelDE(v.category));
+              return `
+                <div class="trash-tile-card">
+                  <button type="button" class="trash-tile-img-btn" onclick="openLupeModal('${escapeHTML(v.id)}')" title="In Restlicht-Lupe prüfen">
+                    ${tUrl ? `<img src="${tUrl}" alt="${escapeHTML(catShort)}">` : `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:1.3rem;">🖼️</div>`}
+                    <span class="trash-tile-cnt">🔍 ${cnt}×</span>
+                    <span class="trash-tile-cat">${escapeHTML(catShort)}</span>
+                  </button>
+                  <div class="trash-tile-body">
+                    <div class="trash-tile-meta">
+                      <strong>📍 ${escapeHTML(v.spotName)}</strong>
+                      <span>${escapeHTML(formatDateDE(v.startTs))} · ${escapeHTML(timeShort)}</span>
+                    </div>
+                    <div class="trash-tile-actions">
+                      <button type="button" class="btn-sm btn-yes" style="flex:1;" onclick="restoreVisit('${escapeHTML(v.id)}')" title="Nach Gelb wiederherstellen">↺ Zurück</button>
+                      <button type="button" class="btn-sm btn-danger" onclick="deleteVisitPermanently('${escapeHTML(v.id)}')" title="Endgültig löschen">✕</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        return;
+      }
 
+      const bySpecies = new Map();
+      activeList.forEach(v => {
+        const cat = normalizeSpeciesCategory(v.category, v.speciesDetail, v.notes);
+        if (!bySpecies.has(cat)) bySpecies.set(cat, []);
+        bySpecies.get(cat).push(v);
+      });
+
+      const orderedSparten = Array.from(bySpecies.entries()).sort((a, b) => {
+        const ia = SPECIES_CATEGORY_ORDER.indexOf(a[0]);
+        const ib = SPECIES_CATEGORY_ORDER.indexOf(b[0]);
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      });
+
+      const openSet = getOpenPruefenSpartenSet(__pruefenFilter);
+
+      // Speicherschonend: Nur für die tatsächlich aufgeklappten Sparten die bis zu 3 Streifen-Bilder (Anfang / Max / Ende) aus IndexedDB laden
+      const stripSpecsByVisitId = new Map();
+      const neededQueueIds = new Set();
+      orderedSparten.forEach(([cat, spVisits]) => {
+        const isOpen = orderedSparten.length === 1 || openSet.has(cat);
+        if (!isOpen) return;
+        spVisits.forEach(v => {
+          const ids = Array.isArray(v.itemIds) ? v.itemIds : [];
+          if (ids.length < 2) return;
+          const firstId = ids[0];
+          const lastId = ids[ids.length - 1];
+          const rawPeak = (v.peakItemId && ids.includes(v.peakItemId))
+            ? v.peakItemId
+            : ((v.bestItemId && ids.includes(v.bestItemId)) ? v.bestItemId : ids[Math.floor(ids.length / 2)]);
+          let specs;
+          if (ids.length === 2) {
+            specs = [
+              { id: firstId, role: "Anfang", isPeak: rawPeak === firstId },
+              { id: lastId, role: "Ende", isPeak: rawPeak === lastId && rawPeak !== firstId }
+            ];
+          } else if (rawPeak !== firstId && rawPeak !== lastId) {
+            specs = [
+              { id: firstId, role: "Anfang", isPeak: false },
+              { id: rawPeak, role: "Max", isPeak: true },
+              { id: lastId, role: "Ende", isPeak: false }
+            ];
+          } else {
+            const midId = ids[Math.floor(ids.length / 2)];
+            specs = [
+              { id: firstId, role: "Anfang", isPeak: rawPeak === firstId },
+              { id: midId, role: "Mitte", isPeak: false },
+              { id: lastId, role: "Ende", isPeak: rawPeak === lastId && rawPeak !== firstId }
+            ];
+          }
+          stripSpecsByVisitId.set(v.id, specs);
+          specs.forEach(s => neededQueueIds.add(s.id));
+        });
+      });
+
+      const stripQueueMap = new Map();
+      if (neededQueueIds.size > 0) {
+        const idsArr = Array.from(neededQueueIds);
+        const fetched = await Promise.all(idsArr.map(qid => idbGet("queue", qid).catch(() => null)));
+        idsArr.forEach((qid, idx) => {
+          if (fetched[idx]) stripQueueMap.set(qid, fetched[idx]);
+        });
+      }
+
+      const buildVisitCardHtml = (v) => {
         const isTrash = v.reviewState === "TRASHED" || v.ampel === "TRASH";
         const isConfirmed = v.reviewState === "CONFIRMED" || v.reviewState === "SENT" || v.reviewState === "DISMISSED";
         const canDeepTrophy = Boolean(v.isTrophy && ["ROTWILD", "DAMWILD", "REHWILD", "SCHWARZWILD"].includes(v.category) && !isTrash);
@@ -9382,13 +10484,84 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
           ? filesArr.join(", ")
           : `${filesArr.slice(0, 2).join(", ")} … ${filesArr[filesArr.length - 1]} (${filesArr.length} Dateien)`;
 
-        const actionsHtml = isTrash
+        // 3-Bilder-Streifen (Anfang / Max / Ende) zusammenbauen, sofern >= 2 Bilder im Besuch vorhanden
+        const rawSpecs = stripSpecsByVisitId.get(v.id) || [];
+        const stripCells = [];
+        for (const sp of rawSpecs) {
+          const qObj = stripQueueMap.get(sp.id);
+          const blob = qObj?.thumbBlob || (qObj?.aiBlobs && qObj.aiBlobs[0]) || null;
+          if (!blob) continue;
+          const u = URL.createObjectURL(blob);
+          __visitThumbUrls.push(u);
+          const qCnt = Number(qObj?.aiResult?.totalCount || 0);
+          const qTime = qObj?.effectiveTs ? formatTimeHHMM(qObj.effectiveTs) : "";
+          const labelTxt = sp.isPeak
+            ? `★ ${sp.role}${qCnt > 0 ? ` ${qCnt}×` : ""}${qTime ? ` · ${qTime}` : ""}`
+            : `${sp.role}${qTime ? ` · ${qTime}` : ""}`;
+          stripCells.push({ id: sp.id, url: u, isPeak: sp.isPeak, label: labelTxt });
+        }
+        const hasTriStrip = stripCells.length >= 2;
+
+        let thumbUrl = "";
+        if (!hasTriStrip && v.thumbBlob) {
+          thumbUrl = URL.createObjectURL(v.thumbBlob);
+          __visitThumbUrls.push(thumbUrl);
+        }
+
+        const metaBlockHtml = `
+          <div class="visit-meta-col">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:3px;">
+              <span class="pill ${badgeCls}">${escapeHTML(getCategoryLabelDE(v.category))}${v.maxCount > 0 ? ` · ${v.maxCount}×` : ""}</span>
+              ${hasTriStrip ? `<span class="pill pill-blue" style="font-size:0.64rem;">🖼️ ${itemCount} Aufn.</span>` : ""}
+              ${v.isTrophy ? `<span class="pill pill-trophy">🏆 ${escapeHTML(getTrophyTypeLabelDE(v.trophyType))}${v.trophyClass ? ` · ${escapeHTML(v.trophyClass)}` : ""}</span>` : ""}
+              ${v.isTrophy && v.trophyConfidence ? getTrophyConfidenceBadgeHTML(v.trophyConfidence) : ""}
+              ${v.reviewState === "SENT" ? `<span class="pill pill-green">📤 Übergeben</span>` : ""}
+              ${v.reviewState === "DISMISSED" ? `<span class="pill pill-blue">✓ Ausgeblendet</span>` : ""}
+              ${v.rottenTag ? `<span class="pill pill-blue">🏷️ ${escapeHTML(v.rottenTag)}${v.rottenAuto ? " · auto" : ""}</span>` : ""}
+              ${v.trophyTag ? `<span class="pill pill-trophy">🎯 ${escapeHTML(v.trophyTag)}</span>` : ""}
+            </div>
+            <div style="font-weight:800; color:#fff;">
+              📍 ${escapeHTML(v.spotName)} <span style="color:var(--text-muted); font-weight:600;">(${escapeHTML(v.cameraName)}${v.ocrCameraInfo && !String(v.cameraName || "").toLowerCase().includes(String(v.ocrCameraInfo).toLowerCase()) ? ` · Info: ${escapeHTML(v.ocrCameraInfo)}` : ""})</span>
+            </div>
+            <div style="color:#d4f3dd; font-weight:700; margin-top:2px;">
+              📅 ${escapeHTML(formatDateDE(v.startTs))} · 🕒 ${escapeHTML(timeRange)}
+            </div>
+            <div style="color:var(--text-muted); font-size:0.71rem; margin-top:2px;">
+              ${escapeHTML(v.speciesDetail)}${v.ocrTempC ? ` · 🌡️ ${escapeHTML(v.ocrTempC)}` : ""}${v.notes ? ` — ${escapeHTML(v.notes)}` : ""}
+            </div>
+          </div>
+        `;
+
+        const mediaHeaderHtml = hasTriStrip
           ? `
-            <button type="button" class="btn-sm btn-no" style="flex:1;" onclick="openLupeModal('${escapeHTML(v.id)}')">🔍 Lupe</button>
-            <button type="button" class="btn-sm btn-yes" style="flex:1;" onclick="restoreVisit('${escapeHTML(v.id)}')">↺ Wiederherstellen</button>
-            <button type="button" class="btn-sm btn-danger" onclick="deleteVisitPermanently('${escapeHTML(v.id)}')" title="Endgültig löschen">✕</button>
+            ${metaBlockHtml}
+            <div class="visit-tri-strip ${stripCells.length === 2 ? "cols-2" : ""}">
+              ${stripCells.map(c => `
+                <button type="button" class="visit-tri-cell ${c.isPeak ? "is-peak" : ""}" onclick="openLupeModal('${escapeHTML(v.id)}', '${escapeHTML(c.id)}')" title="Dieses Bild in der Restlicht-Lupe öffnen">
+                  <img src="${c.url}" alt="${escapeHTML(c.label)}">
+                  <span class="visit-tri-tag">${escapeHTML(c.label)}</span>
+                </button>
+              `).join("")}
+            </div>
           `
-          : isConfirmed
+          : `
+            <div class="visit-top-grid">
+              <button type="button" class="visit-thumb-btn" onclick="openLupeModal('${escapeHTML(v.id)}')" title="In Restlicht-Lupe öffnen">
+                ${thumbUrl ? `<img src="${thumbUrl}" alt="${escapeHTML(v.speciesDetail)}">` : ""}
+                <span class="visit-thumb-lupe-tag">🔍 ${itemCount}×</span>
+              </button>
+              ${metaBlockHtml}
+            </div>
+          `;
+
+        const bridgeParts = [];
+        if (v.bridgedEmptyCount > 0) bridgeParts.push(`🌫️ ${v.bridgedEmptyCount} Leerbild(er)`);
+        if (v.bridgedUnclearCount > 0) bridgeParts.push(`❓ ${v.bridgedUnclearCount} Unklar-Begleitbild(er)`);
+        const bridgeHintHtml = bridgeParts.length > 0
+          ? `<div style="font-size:0.69rem; color:#a7d9b8; margin-top:-2px;">${bridgeParts.join(" · ")} in der Lupe mitgeführt</div>`
+          : "";
+
+        const actionsHtml = isConfirmed
           ? `
             <button type="button" class="btn-sm btn-no" onclick="openLupeModal('${escapeHTML(v.id)}')">🔍 Lupe</button>
             ${deepBtnHtml}
@@ -9406,39 +10579,14 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
 
         return `
           <div class="${cardCls}">
-            <div class="visit-top-grid">
-              <button type="button" class="visit-thumb-btn" onclick="openLupeModal('${escapeHTML(v.id)}')" title="In Restlicht-Lupe öffnen">
-                ${thumbUrl ? `<img src="${thumbUrl}" alt="${escapeHTML(v.speciesDetail)}">` : ""}
-                <span class="visit-thumb-lupe-tag">🔍 ${itemCount}×</span>
-              </button>
-              <div class="visit-meta-col">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:3px;">
-                  <span class="pill ${badgeCls}">${escapeHTML(getCategoryLabelDE(v.category))}${v.maxCount > 0 ? ` · ${v.maxCount}×` : ""}</span>
-                  ${v.isTrophy ? `<span class="pill pill-trophy">🏆 ${escapeHTML(getTrophyTypeLabelDE(v.trophyType))}${v.trophyClass ? ` · ${escapeHTML(v.trophyClass)}` : ""}</span>` : ""}
-                  ${v.isTrophy && v.trophyConfidence ? getTrophyConfidenceBadgeHTML(v.trophyConfidence) : ""}
-                  ${v.reviewState === "SENT" ? `<span class="pill pill-green">📤 Übergeben</span>` : ""}
-                  ${v.reviewState === "DISMISSED" ? `<span class="pill pill-blue">✓ Ausgeblendet</span>` : ""}
-                  ${v.rottenTag ? `<span class="pill pill-blue">🏷️ ${escapeHTML(v.rottenTag)}</span>` : ""}
-                  ${v.trophyTag ? `<span class="pill pill-trophy">🎯 ${escapeHTML(v.trophyTag)}</span>` : ""}
-                </div>
-                <div style="font-weight:800; color:#fff;">
-                  📍 ${escapeHTML(v.spotName)} <span style="color:var(--text-muted); font-weight:600;">(${escapeHTML(v.cameraName)}${v.ocrCameraInfo && !String(v.cameraName || "").toLowerCase().includes(String(v.ocrCameraInfo).toLowerCase()) ? ` · Info: ${escapeHTML(v.ocrCameraInfo)}` : ""})</span>
-                </div>
-                <div style="color:#d4f3dd; font-weight:700; margin-top:2px;">
-                  📅 ${escapeHTML(formatDateDE(v.startTs))} · 🕒 ${escapeHTML(timeRange)}
-                </div>
-                <div style="color:var(--text-muted); font-size:0.71rem; margin-top:2px;">
-                  ${escapeHTML(v.speciesDetail)}${v.ocrTempC ? ` · 🌡️ ${escapeHTML(v.ocrTempC)}` : ""}${v.notes ? ` — ${escapeHTML(v.notes)}` : ""}
-                </div>
-              </div>
-            </div>
+            ${mediaHeaderHtml}
 
             ${v.isTrophy ? `<div class="visit-trophy-strip">🏆 <strong>${escapeHTML(getTrophyTypeLabelDE(v.trophyType))}</strong>${v.trophyClass ? ` · Klasse <strong>${escapeHTML(v.trophyClass)}</strong>` : ""}${v.trophyDetail ? ` · ${escapeHTML(v.trophyDetail)}` : ""}${v.trophyStatus ? ` · ${escapeHTML(getTrophyStatusLabelDE(v.trophyStatus))}` : ""}${v.trophyCoatColor ? ` · Farbschlag: ${escapeHTML(v.trophyCoatColor)}` : ""}${v.trophyAgeEstimate ? `<br>🔎 Alter/Körper: ${escapeHTML(v.trophyAgeEstimate)}` : ""}${(v.trophyLeftAntler || v.trophyRightAntler) ? `<br>🦌 Stangen: L: ${escapeHTML(v.trophyLeftAntler || "–")} | R: ${escapeHTML(v.trophyRightAntler || "–")}` : ""}${v.trophyVisibilityReason && v.trophyConfidence !== "SICHER" ? `<br>ℹ️ Sicht: ${escapeHTML(v.trophyVisibilityReason)}` : ""}${v.trophyMatchHint ? `<br>🎯 Steckbrief-Treffer: ${escapeHTML(v.trophyMatchHint)}` : ""}${v.trophyTag ? ` · Steckbrief: ${escapeHTML(v.trophyTag)}` : ""}${v.trophyDeepChecked ? ` <span style="opacity:0.75;">(🔬 geprüft)</span>` : ""}</div>` : ""}
             ${v.speciesDeepChecked ? `<div class="species-deep-box">🔬 <strong>KI-Tiefenprüfung (${escapeHTML(v.speciesDeepModel || "KI")}):</strong> ${escapeHTML(v.speciesDeepFeatures || v.speciesDetail || "geprüft")}${v.speciesDeepAlt ? `<br>⚖️ Mögliche Alternative: <strong>${escapeHTML(v.speciesDeepAlt)}</strong>` : ""}</div>` : ""}
             ${boarTxt ? `<div class="visit-boar-strip">🐗 ${escapeHTML(boarTxt)}</div>` : ""}
             ${(!isConfirmed && !isTrash && v.yellowReasons && v.yellowReasons.length > 0) ? `<div class="visit-warn-strip">⚠️ Prüfen: ${escapeHTML(v.yellowReasons.join(" · "))}</div>` : ""}
 
-            ${v.bridgedEmptyCount > 0 ? `<div style="font-size:0.69rem; color:#a7d9b8; margin-top:-2px;">🌫️ ${v.bridgedEmptyCount} Nebel-/Leerbild(er) mitten im Besuch überbrückt</div>` : ""}
+            ${bridgeHintHtml}
             <div class="visit-filenames">📄 ${escapeHTML(filesDisplay || "Keine Dateinamen")}</div>
 
             <div class="visit-actions">${actionsHtml}</div>
@@ -9446,26 +10594,6 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         `;
       };
 
-      // Papierkorb direkt kompakt anzeigen; alle Wild-Reiter als eigene anklickbare Sparten mit Besuchen direkt darin
-      if (__pruefenFilter === "TRASH") {
-        listEl.innerHTML = activeList.map(buildVisitCardHtml).join("");
-        return;
-      }
-
-      const bySpecies = new Map();
-      activeList.forEach(v => {
-        const cat = normalizeSpeciesCategory(v.category, v.speciesDetail, v.notes);
-        if (!bySpecies.has(cat)) bySpecies.set(cat, []);
-        bySpecies.get(cat).push(v);
-      });
-
-      const orderedSparten = Array.from(bySpecies.entries()).sort((a, b) => {
-        const ia = SPECIES_CATEGORY_ORDER.indexOf(a[0]);
-        const ib = SPECIES_CATEGORY_ORDER.indexOf(b[0]);
-        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
-      });
-
-      const openSet = getOpenPruefenSpartenSet(__pruefenFilter);
       const toolbarHtml = orderedSparten.length > 1 ? `
         <div class="sparte-toolbar">
           <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">📂 ${orderedSparten.length} Wildart-Sparten (zum Öffnen antippen)</span>
@@ -9482,18 +10610,30 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         const trophyInSparte = spVisits.filter(x => x.isTrophy).length;
         const cntPillCls = isAlert || cat === "STOERUNG" ? "pill-red" : (__pruefenFilter === "YELLOW" ? "pill-yellow" : (__pruefenFilter === "CONFIRMED" ? "pill-blue" : "pill-green"));
 
+        const sparteQuickHtml = (__pruefenFilter === "GREEN" || __pruefenFilter === "YELLOW")
+          ? `
+            <div class="sparte-quick-actions">
+              <button type="button" class="sparte-q-btn q-yes" onclick="confirmSparteVisits('${escapeHTML(cat)}', '${escapeHTML(__pruefenFilter)}')" title="Alle ${spVisits.length} Besuche dieser Sparte bestätigen">✅</button>
+              <button type="button" class="sparte-q-btn q-trash" onclick="trashSparteVisits('${escapeHTML(cat)}', '${escapeHTML(__pruefenFilter)}')" title="Ganze Sparte (${spVisits.length}) in den Papierkorb">🗑️</button>
+            </div>
+          `
+          : "";
+
         return `
           <div class="species-sparte-box ${isOpen ? "sparte-open" : ""} ${isAlert ? "sparte-alert" : ""}">
-            <button type="button" class="species-sparte-head" onclick="togglePruefenSparte('${escapeHTML(cat)}')">
-              <span class="species-sparte-title">
-                <span>${escapeHTML(getCategoryLabelDE(cat))}</span>
-                ${trophyInSparte > 0 ? `<span class="pill pill-trophy" style="font-size:0.65rem;">🏆 ${trophyInSparte}×</span>` : ""}
-              </span>
-              <span class="species-sparte-right">
-                <span class="pill ${cntPillCls}">${spVisits.length} ${spVisits.length === 1 ? "Besuch" : "Besuche"}</span>
-                <span class="species-sparte-arrow">${isOpen ? "▾" : "▸"}</span>
-              </span>
-            </button>
+            <div class="species-sparte-head-wrap">
+              <button type="button" class="species-sparte-head" onclick="togglePruefenSparte('${escapeHTML(cat)}')">
+                <span class="species-sparte-title">
+                  <span>${escapeHTML(getCategoryLabelDE(cat))}</span>
+                  ${trophyInSparte > 0 ? `<span class="pill pill-trophy" style="font-size:0.65rem;">🏆 ${trophyInSparte}×</span>` : ""}
+                </span>
+                <span class="species-sparte-right">
+                  <span class="pill ${cntPillCls}">${spVisits.length} ${spVisits.length === 1 ? "Besuch" : "Besuche"}</span>
+                  <span class="species-sparte-arrow">${isOpen ? "▾" : "▸"}</span>
+                </span>
+              </button>
+              ${sparteQuickHtml}
+            </div>
             ${isOpen ? `<div class="species-sparte-body">${spVisits.map(buildVisitCardHtml).join("")}</div>` : ""}
           </div>
         `;
@@ -9597,6 +10737,63 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       await renderUebergabeView();
       await refreshDiagnostics();
       showToast(`✅ ${greens.length} grüne Besuche bestätigt`);
+    }
+
+    async function confirmSparteVisits(cat, tabFilter) {
+      const visits = await idbGetAll("visits").catch(() => []);
+      const targets = visits.filter(v => {
+        if (v.reviewState !== "OPEN") return false;
+        if (tabFilter === "GREEN" && v.ampel !== "GREEN") return false;
+        if (tabFilter === "YELLOW" && v.ampel !== "YELLOW") return false;
+        if (__pruefenTrophyOnly && !v.isTrophy) return false;
+        return normalizeSpeciesCategory(v.category, v.speciesDetail, v.notes) === cat;
+      });
+      if (targets.length === 0) return;
+      const lbl = getCategoryLabelDE(cat);
+      if (tabFilter === "YELLOW") {
+        if (!confirm(`Alle ${targets.length} gelben Besuche in „${lbl}“ ohne Einzelprüfung bestätigen?`)) return;
+      }
+      for (const v of targets) {
+        if (v.isTrophy && !v.trophyPhotoDataUrl) {
+          v.trophyPhotoDataUrl = await generateCompressedTrophyPhotoDataUrl(v);
+        }
+        v.reviewState = "CONFIRMED";
+        v.ampel = "GREEN";
+        v.yellowReasons = [];
+        v.updatedAt = Date.now();
+        await idbPut("visits", v);
+      }
+      await renderPruefenVisits();
+      await renderUebergabeView();
+      await refreshDiagnostics();
+      showToast(`✅ ${targets.length}× ${lbl} bestätigt`);
+    }
+
+    async function trashSparteVisits(cat, tabFilter) {
+      const visits = await idbGetAll("visits").catch(() => []);
+      const targets = visits.filter(v => {
+        if (v.reviewState !== "OPEN") return false;
+        if (tabFilter === "GREEN" && v.ampel !== "GREEN") return false;
+        if (tabFilter === "YELLOW" && v.ampel !== "YELLOW") return false;
+        if (__pruefenTrophyOnly && !v.isTrophy) return false;
+        return normalizeSpeciesCategory(v.category, v.speciesDetail, v.notes) === cat;
+      });
+      if (targets.length === 0) return;
+      const lbl = getCategoryLabelDE(cat);
+      if (!confirm(`Alle ${targets.length} Besuche der Sparte „${lbl}“ in den Papierkorb verschieben?`)) return;
+      for (const v of targets) {
+        removeInboxEntryByVisitIdSilent(v.id);
+        v.reviewState = "TRASHED";
+        v.ampel = "TRASH";
+        v.manualEdited = true;
+        v.updatedAt = Date.now();
+        await idbPut("visits", v);
+      }
+      await cleanupAiBlobsForVisits(targets);
+      await renderPruefenVisits();
+      await renderUebergabeView();
+      await refreshDiagnostics();
+      showToast(`🗑️ ${targets.length}× ${lbl} in den Papierkorb verschoben`);
     }
 
     async function trashVisit(visitId) {
@@ -9719,12 +10916,13 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       }
     }
 
-    async function openLupeModal(visitId) {
+    async function openLupeModal(visitId, focusItemId = null) {
       const v = await idbGet("visits", visitId).catch(() => null);
       if (!v) return;
       __lupeVisitId = visitId;
       __lupeFrames = [];
       let startIdx = 0;
+      let focusMatched = false;
 
       for (const qid of (v.itemIds || [])) {
         const qItem = await idbGet("queue", qid).catch(() => null);
@@ -9735,7 +10933,17 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
           : (qItem.thumbBlob ? [qItem.thumbBlob] : []);
 
         blobs.forEach((blob, fIdx) => {
-          if (qItem.id === v.bestItemId && fIdx === (v.bestFrameIndex || 0)) {
+          if (focusItemId) {
+            if (qItem.id === focusItemId) {
+              if (!focusMatched) {
+                startIdx = __lupeFrames.length;
+                focusMatched = true;
+              }
+              if (qItem.id === v.bestItemId && fIdx === (v.bestFrameIndex || 0)) {
+                startIdx = __lupeFrames.length;
+              }
+            }
+          } else if (qItem.id === v.bestItemId && fIdx === (v.bestFrameIndex || 0)) {
             startIdx = __lupeFrames.length;
           }
           __lupeFrames.push({
@@ -9780,7 +10988,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       }
       setLupePreset(100, 100, 100);
       renderLupeFrame();
-      document.getElementById("lupe-modal").classList.add("open");
+      openModalBackdrop("lupe-modal");
     }
 
     function closeLupeModal() {
@@ -9892,7 +11100,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
     }
 
     function renderEditBoarSteppers() {
-      const keys = ["keiler", "bache", "ueberlaeuferBache", "ueberlaeuferKeiler", "frischling", "grossUnklar", "kleinUnklar", "unbekannt"];
+      const keys = ["keiler", "bache", "ueberlaeuferBache", "ueberlaeuferKeiler", "frischlingGestreift", "frischling", "grossUnklar", "kleinUnklar", "unbekannt"];
       keys.forEach(k => {
         const el = document.getElementById(`ev-b-${k}`);
         if (el) el.textContent = String(__evBoarState[k] || 0);
@@ -9909,6 +11117,11 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
     function stepBoarField(field, delta) {
       const cur = Number(__evBoarState[field] || 0);
       __evBoarState[field] = Math.max(0, Math.min(99, cur + delta));
+      renderEditBoarSteppers();
+    }
+
+    function resetEditBoarCounters() {
+      __evBoarState = emptyBoarBreakdown();
       renderEditBoarSteppers();
     }
 
@@ -10119,10 +11332,9 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
           __evBoarState = emptyBoarBreakdown();
           if (totInp) totInp.value = "0";
         } else if (cat === "SCHWARZWILD") {
-          const prevCnt = Math.max(0, Number(totInp?.value || 0));
-          if (sumBoarBreakdown(__evBoarState) === 0) {
-            __evBoarState.unbekannt = prevCnt > 0 ? prevCnt : 1;
-          }
+          // Beim Wechsel auf Schwarzwild alle Zähler sauber auf 0 lassen (kein automatisches UNBEK.=1 mehr)
+          __evBoarState = emptyBoarBreakdown();
+          if (totInp) totInp.value = "0";
         } else if (totInp && Number(totInp.value || 0) === 0 && (__evPrevCategory === "LEERBILD" || __evPrevCategory === "UNKLAR")) {
           totInp.value = "1";
         }
@@ -10149,11 +11361,6 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       }
 
       if (cat === "SCHWARZWILD") {
-        // Falls von anderer Art auf Schwarzwild gewechselt wurde, bisherige Stückzahl in UNBEK. übernehmen
-        const curTotal = Math.max(0, Number(totInp?.value || 0));
-        if (sumBoarBreakdown(__evBoarState) === 0 && curTotal > 0) {
-          __evBoarState.unbekannt = curTotal;
-        }
         if (totInp) { totInp.readOnly = true; totInp.style.opacity = "0.72"; }
         renderEditBoarSteppers();
       } else {
@@ -10277,7 +11484,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       updateEditVisitDurationHint();
       syncSwapDateButtonUI();
 
-      document.getElementById("edit-visit-modal").classList.add("open");
+      openModalBackdrop("edit-visit-modal");
     }
 
     function closeEditVisitModal() {
@@ -10341,7 +11548,11 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       v.category = cat;
       v.speciesDetail = detail;
       v.notes = (document.getElementById("ev-notes")?.value || "").trim();
-      v.rottenTag = cat === "SCHWARZWILD" ? (document.getElementById("ev-rotten-select")?.value || "") : "";
+      const chosenRotten = cat === "SCHWARZWILD" ? (document.getElementById("ev-rotten-select")?.value || "") : "";
+      if (chosenRotten !== v.rottenTag || !chosenRotten) {
+        v.rottenAuto = false;
+      }
+      v.rottenTag = chosenRotten;
 
       const supportsTrophy = ["SCHWARZWILD", "REHWILD", "DAMWILD", "ROTWILD"].includes(cat);
       const isTrophyChecked = supportsTrophy && Boolean(document.getElementById("ev-is-trophy")?.checked);
@@ -10534,7 +11745,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       });
 
       onTimeFixRefChange();
-      document.getElementById("timefix-modal").classList.add("open");
+      openModalBackdrop("timefix-modal");
     }
 
     function closeTimeFixModal() {
@@ -10703,7 +11914,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       document.getElementById("bv-title").textContent = `📂 ${first.spotName}`;
       document.getElementById("bv-sub").textContent = `📷 ${first.cameraName} · ${__bvItems.length} offene Dateien`;
       renderBatchViewerPage();
-      document.getElementById("batch-viewer-modal").classList.add("open");
+      openModalBackdrop("batch-viewer-modal");
     }
 
     function closeBatchViewerModal() {
@@ -10966,7 +12177,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     }
 
-    // Prüft lesend gegen sm_logs_v1, ob am selben Tag/Kanzel (±15 Min.) schon ein Eintrag existiert
+    // Hilfsfunktion: Berechnet Zeitspanne [startMs, endMs] eines SMX-Logs / Beifang-Eintrags (inkl. Mitternachts-Überlauf)
     function parseLogDateTimeMs(dateStr, timeStr) {
       const dm = String(dateStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (!dm) return null;
@@ -10976,30 +12187,55 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       return isNaN(dt.getTime()) ? null : dt.getTime();
     }
 
+    function getSmxEntryTimeSpanMs(entry) {
+      if (!entry || typeof entry !== "object") return null;
+      const startMs = parseLogDateTimeMs(entry.date, entry.arrival || entry.time);
+      if (startMs === null) return null;
+      let endMs = startMs;
+      if (entry.departure) {
+        const depMs = parseLogDateTimeMs(entry.date, entry.departure);
+        if (depMs !== null) {
+          endMs = depMs >= startMs ? depMs : (depMs + 86400000);
+        }
+      } else if (Number(entry.durationMin) > 0) {
+        endMs = startMs + Number(entry.durationMin) * 60000;
+      }
+      return { startMs, endMs };
+    }
+
+    // v0.8.0: Serien-Doppelgänger-Check für Schwarzwild gegen sm_logs_v1
+    // Prüft komplette Besuchs-Zeitspanne (Start − 20 Min. bis Ende + 20 Min.) und STRIKT nur gegen echte Anblick-Einträge (GREEN)
     function findPossibleSauenmatrixDuplicate(visit, targetKanzel) {
       const smLogs = safeGetJSON("sm_logs_v1", []);
       if (!Array.isArray(smLogs) || smLogs.length === 0 || !targetKanzel) return false;
       const targetNorm = targetKanzel.trim().toLowerCase();
+      const vStart = Number(visit.startTs || 0);
+      const vEnd = Math.max(vStart, Number(visit.endTs || vStart));
+      const padMs = 20 * 60000;
 
       return smLogs.some(log => {
         if (!log || typeof log !== "object") return false;
         if (log.visitId && visit.id && String(log.visitId) === String(visit.id)) return true;
+        // Strikt nur echte Schwarzwild-Anblicke (GREEN) vergleichen – niemals „Gekirrt“ oder „Ansitz“ (BLUE/YELLOW/RED)
+        if (String(log.status || "").trim().toUpperCase() !== "GREEN") return false;
         const lKanzel = String(log.kanzel || "").trim().toLowerCase();
         if (lKanzel !== targetNorm) return false;
-        const logMs = parseLogDateTimeMs(log.date, log.arrival);
-        if (logMs !== null && visit.startTs) {
-          return Math.abs(logMs - visit.startTs) <= 15 * 60000;
-        }
-        return false;
+        if (!vStart) return false;
+        const span = getSmxEntryTimeSpanMs(log);
+        if (!span) return false;
+        return span.startMs <= (vEnd + padMs) && span.endMs >= (vStart - padMs);
       });
     }
 
-    // Rein lesender Dubletten-Check für Beifang gegen sm_beifang_v1 (Sauenmatrix v27.0)
+    // v0.8.0: Serien-Doppelgänger-Check für Beifang gegen sm_beifang_v1 (komplette Besuchs-Zeitspanne ±20 Min.)
     function findPossibleBeifangDuplicate(visit, targetKanzel) {
       const smBeifang = safeGetJSON("sm_beifang_v1", []);
       if (!Array.isArray(smBeifang) || smBeifang.length === 0 || !targetKanzel) return false;
       const targetNorm = targetKanzel.trim().toLowerCase();
       const visitSpKey = mapVisitToSmxBeifangKey(visit.category, visit.speciesDetail);
+      const vStart = Number(visit.startTs || 0);
+      const vEnd = Math.max(vStart, Number(visit.endTs || vStart));
+      const padMs = 20 * 60000;
 
       return smBeifang.some(bf => {
         if (!bf || typeof bf !== "object") return false;
@@ -11008,11 +12244,10 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         if (bfKanzel !== targetNorm) return false;
         const bfSpKey = bf.speciesKey || mapVisitToSmxBeifangKey(bf.category, bf.speciesDetail);
         if (bfSpKey !== visitSpKey) return false;
-        const bfMs = parseLogDateTimeMs(bf.date, bf.arrival);
-        if (bfMs !== null && visit.startTs) {
-          return Math.abs(bfMs - visit.startTs) <= 15 * 60000;
-        }
-        return false;
+        if (!vStart) return false;
+        const span = getSmxEntryTimeSpanMs(bf);
+        if (!span) return false;
+        return span.startMs <= (vEnd + padMs) && span.endMs >= (vStart - padMs);
       });
     }
 
@@ -11054,6 +12289,9 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         noteParts.push(`Cam-Info: ${v.ocrCameraInfo}`);
       }
       if (v.spotName && v.spotName !== targetKanzel) noteParts.push(`Platz: ${v.spotName}`);
+      const fgCount = isSw ? (Number(b.frischlingGestreift) || 0) : 0;
+      const fTotal = isSw ? (fgCount + (Number(b.frischling) || 0)) : 0;
+      if (fgCount > 0) noteParts.push(`davon ${fgCount}× gestreifte Frischlinge (~bis 10 kg)`);
       if (isSw && v.rottenTag) noteParts.push(`Rotte: ${v.rottenTag}`);
       if (v.notes) noteParts.push(v.notes);
 
@@ -11061,7 +12299,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         inboxId: `ul_${v.id}`,
         visitId: v.id,
         source: "UEBERLAEUFER",
-        sourceVersion: "0.7.0",
+        sourceVersion: "0.8.0",
         createdAt: Date.now(),
         status: isSw ? (statusVal || "GREEN") : (statusVal || "BEIFANG"),
         category: smxCategory,
@@ -11079,7 +12317,8 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         B: Number(b.bache) || 0,
         UEB: Number(b.ueberlaeuferBache) || 0,
         UEK: Number(b.ueberlaeuferKeiler) || 0,
-        F: Number(b.frischling) || 0,
+        F: fTotal,
+        frischlingGestreift: fgCount,
         GROSS: Number(b.grossUnklar) || 0,
         KLEIN: Number(b.kleinUnklar) || 0,
         UNBEKANNT: Number(b.unbekannt) || 0,
@@ -11107,24 +12346,44 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
     }
 
     function updateUebergabeSelectedCounts() {
-      const swAll = document.querySelectorAll(".ueb-visit-check").length;
-      const swChecked = document.querySelectorAll(".ueb-visit-check:checked").length;
+      const swInputs = Array.from(document.querySelectorAll(".ueb-visit-check"));
+      const swAll = swInputs.length;
+      const swChecked = swInputs.filter(el => el.checked).length;
+      const swDups = swInputs.filter(el => el.getAttribute("data-dup") === "1").length;
+      const swNew = swAll - swDups;
       const swSum = document.getElementById("ueb-sw-sel-summary");
       const swBtn = document.getElementById("btn-push-inbox");
-      if (swSum) swSum.textContent = `${swChecked} von ${swAll} ausgewählt`;
+      if (swSum) {
+        swSum.textContent = swDups > 0
+          ? `${swChecked} gewählt · ${swDups} Doppelgänger aussortiert · ${swNew} neu`
+          : `${swChecked} von ${swAll} ausgewählt`;
+      }
       if (swBtn) swBtn.textContent = `📤 ${swChecked}× Schwarzwild in Durchreiche legen`;
 
-      const bfAll = document.querySelectorAll(".ueb-bycatch-check").length;
-      const bfChecked = document.querySelectorAll(".ueb-bycatch-check:checked").length;
+      const bfInputs = Array.from(document.querySelectorAll(".ueb-bycatch-check"));
+      const bfAll = bfInputs.length;
+      const bfChecked = bfInputs.filter(el => el.checked).length;
+      const bfDups = bfInputs.filter(el => el.getAttribute("data-dup") === "1").length;
+      const bfNew = bfAll - bfDups;
       const bfSum = document.getElementById("ueb-bycatch-sel-summary");
       const bfBtn = document.getElementById("btn-push-bycatch-inbox");
-      if (bfSum) bfSum.textContent = `${bfChecked} von ${bfAll} ausgewählt`;
+      if (bfSum) {
+        bfSum.textContent = bfDups > 0
+          ? `${bfChecked} gewählt · ${bfDups} Doppelgänger aussortiert · ${bfNew} neu`
+          : `${bfChecked} von ${bfAll} ausgewählt`;
+      }
       if (bfBtn) bfBtn.textContent = `📤 ${bfChecked}× Beifang in Durchreiche legen`;
     }
 
     function toggleAllUebergabeChecks(kind, checkedState) {
       const sel = kind === "bycatch" ? ".ueb-bycatch-check" : ".ueb-visit-check";
-      document.querySelectorAll(sel).forEach(el => { el.checked = Boolean(checkedState); });
+      document.querySelectorAll(sel).forEach(el => {
+        if (checkedState === "new") {
+          el.checked = el.getAttribute("data-dup") !== "1";
+        } else {
+          el.checked = Boolean(checkedState);
+        }
+      });
       updateUebergabeSelectedCounts();
     }
 
@@ -11169,37 +12428,13 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       }
     }
 
+    // v0.8.0: Keine bestätigten Besuche mehr stumm ausblenden oder Bilder still löschen – Doppelgänger werden in renderUebergabeView transparent abgewählt & gezählt
     async function autoDismissExistingSmxVisits() {
-      const visits = await idbGetAll("visits").catch(() => []);
-      const toDismiss = [];
-      for (const v of visits) {
-        if (!v || v.reviewState !== "CONFIRMED" || v.keepInUebergabe) continue;
-        const effectiveTarget = (v.mappedKanzel || v.spotName || "Revier allgemein").trim();
-        let existsInSmx = false;
-        if (v.category === "SCHWARZWILD") {
-          existsInSmx = findPossibleSauenmatrixDuplicate(v, effectiveTarget);
-        } else if (isBycatchTransferVisit(v)) {
-          existsInSmx = findPossibleBeifangDuplicate(v, effectiveTarget);
-        }
-        if (existsInSmx) {
-          removeInboxEntryByVisitIdSilent(v.id);
-          v.reviewState = "DISMISSED";
-          v.dismissedAt = Date.now();
-          v.autoDismissedInSmx = true;
-          v.updatedAt = Date.now();
-          await idbPut("visits", v);
-          toDismiss.push(v);
-        }
-      }
-      if (toDismiss.length > 0) {
-        await cleanupAiBlobsForVisits(toDismiss);
-      }
-      return toDismiss.length;
+      return 0;
     }
 
     async function renderUebergabeView() {
       revokeUebThumbUrls();
-      await autoDismissExistingSmxVisits();
       const visits = (await idbGetAll("visits").catch(() => []))
         .sort((a, b) => (b.startTs || 0) - (a.startTs || 0));
       const visitsById = new Map(visits.map(v => [v.id, v]));
@@ -11260,6 +12495,8 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       const sendBarEl = document.getElementById("ueb-send-bar");
       const mergeBarEl = document.getElementById("ueb-merge-bar");
       const swDupBarEl = document.getElementById("ueb-sw-dup-dismiss-bar");
+      const swDupBannerEl = document.getElementById("ueb-sw-dup-banner");
+      const swDismissBtnEl = document.getElementById("btn-dismiss-sw-dups");
       let swDupCount = 0;
 
       if (readyListEl) {
@@ -11267,6 +12504,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
           if (sendBarEl) sendBarEl.style.display = "none";
           if (mergeBarEl) mergeBarEl.style.display = "none";
           if (swDupBarEl) swDupBarEl.style.display = "none";
+          if (swDupBannerEl) swDupBannerEl.style.display = "none";
           readyListEl.innerHTML = `<div class="tile-sub" style="text-align:center; padding:10px 6px;">Aktuell keine neuen Schwarzwild-Besuche zur Übergabe offen. Bestätige Besuche zuerst im Tab <strong>🚦 Prüfen</strong>.</div>`;
           syncUebergabeListCollapseUI("sw", 0);
         } else {
@@ -11296,7 +12534,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
             return `
               <div class="ueb-card ${(possibleDup || (needsTargetMap && !isFlexSpot)) ? "warn-dup" : ""}">
                 <div class="ueb-card-top">
-                  <input type="checkbox" class="ueb-check ueb-visit-check" data-visit-id="${escapeHTML(v.id)}" ${possibleDup ? "" : "checked"} onchange="updateUebergabeSelectedCounts()">
+                  <input type="checkbox" class="ueb-check ueb-visit-check" data-visit-id="${escapeHTML(v.id)}" data-dup="${possibleDup ? "1" : "0"}" ${possibleDup ? "" : "checked"} onchange="updateUebergabeSelectedCounts()">
                   ${makeUebThumbHtml(v)}
                   <div style="flex:1; min-width:0; font-size:0.76rem; line-height:1.4;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -11304,7 +12542,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
                       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                         ${v.isTrophy ? `<span class="pill pill-trophy">🏆 ${escapeHTML(v.trophyDetail || "Keiler")}</span>` : ""}
                         <span class="pill ${possibleDup ? "pill-yellow" : "pill-green"}">
-                          ${possibleDup ? "⚠️ Evtl. schon in SMX" : `🐗 ${v.maxCount || 0}×`}
+                          ${possibleDup ? "⚠️ Doppelgänger in SMX" : `🐗 ${v.maxCount || 0}×`}
                         </span>
                         <button type="button" class="btn-sm btn-no" style="padding:3px 7px; font-size:0.7rem;" onclick="openEditVisitModal('${escapeHTML(v.id)}')" title="Besuch korrigieren">✏️</button>
                         <button type="button" class="btn-sm btn-no" style="padding:3px 7px; font-size:0.7rem; color:#ffe899;" onclick="dismissUebergabeVisit('${escapeHTML(v.id)}')" title="Als erledigt ausblenden (ohne Übergabe)">✓ Weg</button>
@@ -11323,7 +12561,19 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
               </div>
             `;
           }).join("");
-          if (swDupBarEl) swDupBarEl.style.display = swDupCount > 0 ? "block" : "none";
+          const swNewCount = readySw.length - swDupCount;
+          if (swDupCount > 0) {
+            setTxt("ueb-ready-pill", `${swNewCount} neu · ${swDupCount} Doppelg.`);
+            if (swDupBannerEl) {
+              swDupBannerEl.style.display = "flex";
+              swDupBannerEl.innerHTML = `<span>⚠️ ${swDupCount} Doppelgänger aussortiert · ${swNewCount} neu</span><span style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">automatisch abgewählt</span>`;
+            }
+            if (swDupBarEl) swDupBarEl.style.display = "block";
+            if (swDismissBtnEl) swDismissBtnEl.textContent = `🧹 ${swDupCount} Doppelgänger (SW) ausblenden`;
+          } else {
+            if (swDupBannerEl) swDupBannerEl.style.display = "none";
+            if (swDupBarEl) swDupBarEl.style.display = "none";
+          }
           syncUebergabeListCollapseUI("sw", readySw.length);
         }
       }
@@ -11332,11 +12582,14 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       const bycatchListEl = document.getElementById("ueb-bycatch-ready-list");
       const bycatchSendBar = document.getElementById("ueb-bycatch-send-bar");
       const bfDupBarEl = document.getElementById("ueb-bycatch-dup-dismiss-bar");
+      const bfDupBannerEl = document.getElementById("ueb-bycatch-dup-banner");
+      const bfDismissBtnEl = document.getElementById("btn-dismiss-bycatch-dups");
       let bfDupCount = 0;
       if (bycatchListEl) {
         if (readyBycatch.length === 0) {
           if (bycatchSendBar) bycatchSendBar.style.display = "none";
           if (bfDupBarEl) bfDupBarEl.style.display = "none";
+          if (bfDupBannerEl) bfDupBannerEl.style.display = "none";
           bycatchListEl.innerHTML = `<div class="tile-sub" style="text-align:center; padding:8px 6px;">Aktuell keine neuen bestätigten Beifänge zur Übergabe offen.</div>`;
           syncUebergabeListCollapseUI("bycatch", 0);
         } else {
@@ -11366,14 +12619,14 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
             return `
               <div class="ueb-card ${possibleDup ? "warn-dup" : ""}" style="border-left-color:${(isSpecialAlert || v.category === "STOERUNG") ? "var(--accent-red)" : "var(--accent-yellow)"};">
                 <div class="ueb-card-top">
-                  <input type="checkbox" class="ueb-check ueb-bycatch-check" data-visit-id="${escapeHTML(v.id)}" ${possibleDup ? "" : "checked"} onchange="updateUebergabeSelectedCounts()">
+                  <input type="checkbox" class="ueb-check ueb-bycatch-check" data-visit-id="${escapeHTML(v.id)}" data-dup="${possibleDup ? "1" : "0"}" ${possibleDup ? "" : "checked"} onchange="updateUebergabeSelectedCounts()">
                   ${makeUebThumbHtml(v)}
                   <div style="flex:1; min-width:0; font-size:0.76rem; line-height:1.4;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                       <strong style="color:#fff;">📍 ${escapeHTML(effectiveTarget)}</strong>
                       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                         ${v.isTrophy ? `<span class="pill pill-trophy">🏆 ${escapeHTML(v.trophyDetail || getTrophyTypeLabelDE(v.trophyType))}</span>` : ""}
-                        ${possibleDup ? `<span class="pill pill-yellow">⚠️ Evtl. schon in SMX</span>` : ""}
+                        ${possibleDup ? `<span class="pill pill-yellow">⚠️ Doppelgänger in SMX</span>` : ""}
                         <span class="pill ${pillCls}">${escapeHTML(getCategoryLabelDE(v.category))}${v.maxCount > 0 ? ` · ${v.maxCount}×` : ""}</span>
                         <button type="button" class="btn-sm btn-no" style="padding:3px 7px; font-size:0.7rem;" onclick="openEditVisitModal('${escapeHTML(v.id)}')" title="Besuch korrigieren">✏️</button>
                         <button type="button" class="btn-sm btn-no" style="padding:3px 7px; font-size:0.7rem; color:#ffe899;" onclick="dismissUebergabeVisit('${escapeHTML(v.id)}')" title="Als erledigt ausblenden (ohne Übergabe)">✓ Weg</button>
@@ -11392,7 +12645,19 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
               </div>
             `;
           }).join("");
-          if (bfDupBarEl) bfDupBarEl.style.display = bfDupCount > 0 ? "block" : "none";
+          const bfNewCount = readyBycatch.length - bfDupCount;
+          if (bfDupCount > 0) {
+            setTxt("ueb-bycatch-ready-pill", `${bfNewCount} neu · ${bfDupCount} Doppelg.`);
+            if (bfDupBannerEl) {
+              bfDupBannerEl.style.display = "flex";
+              bfDupBannerEl.innerHTML = `<span>⚠️ ${bfDupCount} Doppelgänger aussortiert · ${bfNewCount} neu</span><span style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">automatisch abgewählt</span>`;
+            }
+            if (bfDupBarEl) bfDupBarEl.style.display = "block";
+            if (bfDismissBtnEl) bfDismissBtnEl.textContent = `🧹 ${bfDupCount} Doppelgänger (Beifang) ausblenden`;
+          } else {
+            if (bfDupBannerEl) bfDupBannerEl.style.display = "none";
+            if (bfDupBarEl) bfDupBarEl.style.display = "none";
+          }
           syncUebergabeListCollapseUI("bycatch", readyBycatch.length);
         }
       }
@@ -11417,7 +12682,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
               if (entry.B) counts.push(`B:${entry.B}`);
               if (entry.UEB) counts.push(`ÜB:${entry.UEB}`);
               if (entry.UEK) counts.push(`ÜK:${entry.UEK}`);
-              if (entry.F) counts.push(`F:${entry.F}`);
+              if (entry.F) counts.push(entry.frischlingGestreift ? `F:${entry.F} (davon FG:${entry.frischlingGestreift})` : `F:${entry.F}`);
               if (entry.GROSS) counts.push(`GROSS:${entry.GROSS}`);
               if (entry.KLEIN) counts.push(`KLEIN:${entry.KLEIN}`);
               if (entry.UNBEKANNT) counts.push(`UNBEK:${entry.UNBEKANNT}`);
@@ -11584,7 +12849,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
         showToast("ℹ️ Keine möglichen Dubletten zum Ausblenden gefunden");
         return;
       }
-      if (!confirm(`${targets.length} als „Evtl. schon in SMX“ markierte Besuche aus der Übergabe ausblenden? (Sie bleiben in der Historie erhalten und können jederzeit über „↺ Erneut“ zurückgeholt werden.)`)) {
+      if (!confirm(`${targets.length} erkannte Doppelgänger aus der Übergabe ausblenden? (Sie bleiben in der Historie erhalten und können jederzeit über „↺ Erneut“ zurückgeholt werden.)`)) {
         return;
       }
       for (const v of targets) {
@@ -12093,7 +13358,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
             </div>
           </div>
           ${printDaysHtml}
-          <div class="pr-footer">Erstellt mit Überläufer v0.7.0 (24h Jagd- &amp; Wildauswertung) · Tinte-sparendes A4-Drucklayout</div>
+          <div class="pr-footer">Erstellt mit Überläufer v0.8.0 (24h Jagd- &amp; Wildauswertung) · Tinte-sparendes A4-Drucklayout</div>
         `;
       }
 
@@ -12172,7 +13437,7 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
 
       const payload = {
         app: "Ueberlaeufer",
-        version: "0.7.0",
+        version: "0.8.0",
         exportedAt: new Date().toISOString(),
         preferences: {
           packSize: getPackSizePref(),
@@ -13090,7 +14355,6 @@ Alle Besuche, Vorschaubilder und der SD-Karten-Dublettenschutz bleiben dabei vol
       await safeStep(() => renderQueueOverview());
       await safeStep(() => migrateLegacyRaubwildRecords());
       await safeStep(() => syncVisitsFromQueue(false));
-      await safeStep(() => autoDismissExistingSmxVisits());
       await safeStep(() => renderPruefenVisits());
       await safeStep(() => renderUebergabeView());
       await safeStep(() => refreshDiagnostics());
